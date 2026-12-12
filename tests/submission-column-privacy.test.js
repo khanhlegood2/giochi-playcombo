@@ -7,7 +7,7 @@ test('direct PR URL reads are denied while owner workflow, admin RPC and service
  for(const f of fs.readdirSync('supabase/migrations').sort())await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  // Supabase projects provision service_role table access separately.
  await db.exec('grant select on public.game9k_submissions to service_role');
- await db.query('insert into auth.users values($1),($2),($3)',[owner,other,admin]);await db.query('insert into public.game9k_admins values($1)',[admin]);
+ await db.query('insert into auth.users values($1),($2),($3)',[owner,other,admin]);await db.query('insert into public.game9k_admins values($1)',[admin]);await db.query("insert into public.game9k_studio_profiles(user_id,name) values($1,$2)",[owner,'Studio']);
  await db.exec('set role authenticated');const as=user=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);await as(owner);
  const id=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_name,titolo,url,img,"desc",categoria) values($1,'Studio','Game','https://example.invalid/game','https://example.invalid/image','Desc','puzzle') returning id`,[owner])).rows[0].id;
  assert.equal((await db.query('select id,studio_user_id,studio_name,titolo,url,img,"desc",categoria,status,rejection_reason,created_at,reviewed_at,reviewed_by,studio_profile_id from public.game9k_submissions')).rows.length,1);

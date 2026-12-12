@@ -29,7 +29,7 @@ test('PR sync is service-only, prevents races and cannot undo merge',async()=>{
     await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
     for(const f of fs.readdirSync('supabase/migrations').sort())await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
     await db.query('insert into auth.users(id) values ($1)',[id]);
-    const sub=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_name,titolo,url,img,"desc",categoria,status,pr_url) values ($1,'Demo','Test','https://example.invalid/game','https://example.invalid/img','Description','puzzle','pr_open',$2) returning id`,[id,pr])).rows[0].id;
+    await db.query("insert into public.game9k_studio_profiles(user_id,name) values($1,$2)",[id,'Demo']);const sub=(await db.query(`insert into public.game9k_submissions(studio_user_id,studio_name,titolo,url,img,"desc",categoria,status,pr_url) values ($1,'Demo','Test','https://example.invalid/game','https://example.invalid/img','Description','puzzle','pr_open',$2) returning id`,[id,pr])).rows[0].id;
     await db.exec('set role authenticated');
     await assert.rejects(db.query('select public.game9k_reconcile_submission($1,$2,$3,$4)',[sub,pr,'pr_open','pr_merged']));
     await db.exec('reset role; set role service_role');

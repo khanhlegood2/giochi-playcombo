@@ -200,3 +200,20 @@ No external request/write is made. This is not a real review deletion, erasure
 receipt, moderation action or database operation. Reload still resets all local
 samples. Real deletion semantics, retention, moderation evidence, concurrency
 and uncertain-write recovery remain blockers documented in storage experiments.
+
+### Review-only removal on the sample game page
+
+The sample game summary now reuses the review-only confirmation and the same
+local record update as the owner's Reviews tab. A rated record offers removal;
+a status-only or missing record does not. Confirm clears only its rating/text,
+keeps the selected game and status, removes the now-inapplicable delete button,
+and focuses a localized status notice in the game summary. Cancel still returns
+to the trigger. Changing the selected game remounts the keyed confirmation, so
+an open confirmation for another game cannot carry into the new selection.
+Changing selection clears the old result notice. Editing the retained record
+shows the original status, zero stars and an empty opinion. Profile game/review
+counts update from the same in-memory record state. Twelve-language narrow-screen
+browser tests cover cancellation, game switching with an open confirmation,
+result focus, target scoping, retained editor/status values, other review text
+and profile counts with no non-local requests or writes. No real deletion,
+erasure guarantee, backend authorization or cross-tab concurrency is introduced.

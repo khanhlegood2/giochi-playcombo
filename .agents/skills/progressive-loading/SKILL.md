@@ -1,0 +1,13 @@
+---
+name: progressive-loading
+description: Apply to every route, component and data-loading change in this repository. Deliver useful ready content first; isolate slow reads and optional heavy code without weakening security or write recovery.
+---
+# Progressive loading — project-wide
+
+1. Read root AGENTS.md, package/config and installed framework documentation. Map the critical path before changing it: server waits, JS/data bytes, DOM size, images, route prefetch and auth. Capture a reproducible production-build baseline; do not call a skeleton a speed improvement.
+2. Render header, title, navigation and ready content immediately. Use route `loading.js` and scoped Suspense/dynamic boundaries for independent slow sections. Do not wrap the entire screen in one `Promise.all`/spinner when sections can render independently. Start independent authorized reads concurrently; retain dependencies where authorization, ordering or consistency requires them.
+3. Load optional large dialogs, editors and locale datasets on demand. Keep small critical controls eager. Avoid serial import/data waterfalls, module-wide private caches and unnecessary route prefetch on mobile. Bound initial lists; preserve full search/category/pagination reachability. Do not remove content to fake a fast metric.
+4. Every asynchronous section needs meaningful localized loading, success/empty/error and recovery states. Reserve dimensions, keep navigation/close/back available and give focus a stable destination. Ignore late responses after identity, selection, locale or lifetime changes. Do not announce loading forever or falsely announce failure before a translation finishes loading.
+5. Abort is not rollback. Never auto-retry writes, bypass RLS, move a write into an effect for performance, or make unsafe private/auth content visible while loading. Keep existing expected-user checks, navigation guards and uncertain-write recovery intact. GET/import retries are distinct from writes; do not guarantee a failed JS chunk can recover without a page refresh.
+6. Test with a production build and a blocked/delayed optional chunk or read: ready content and dismiss/navigation still work, latest selection wins, failures are scoped, no unrequested writes occur. Test mobile and RTL, keyboard, reduced motion and malformed/empty states. Measure bytes, DOM and timing separately; include environment and compression/caching assumptions. Never invent Lighthouse/CWV or deployed speed numbers.
+7. Run targeted tests and relevant regression suite; report changes, measurements, remaining bottlenecks and any skipped coverage. See docs/performance-and-design-audit.md for the latest measured scope. No deployment, migrations, upgrades or paid staging bypass without authorization.

@@ -5,15 +5,14 @@ import { useRouter } from 'next/navigation';
 import groups from '../data/categories.json';
 import games from '../data/games.json';
 import translations from '../data/translations.json';
-import viDescriptions from '../data/descriptions-vi.json';
-import englishDescriptions from '../data/descriptions-en.json';
-import multilingualDescriptions from '../data/descriptions-multilingual.json';
 import fallbackNotices from '../data/description-fallback-notices.json';
 import emptyMessages from '../data/catalog-empty-translations.json';
 import { pageSizeForGrid } from '../lib/catalog-pagination';
 import { translatedGameDescription, sourceDescriptionLanguage } from '../lib/game-description';
 import { useLanguage } from './components/language';
 import SiteHeader from './components/site-header';
+import ProgressiveStatus from './components/progressive-status';
+import {loadGameDescriptions} from '../lib/load-game-descriptions';
 
 
 
@@ -48,6 +47,8 @@ export default function Catalog({ categoryIndex = '' }) {
   const [page, setPage] = useState(1);
   const [game, setGame] = useState(null);
   const [playing, setPlaying] = useState(false);
+  const [description,setDescription]=useState(null),[descriptionAttempt,setDescriptionAttempt]=useState(0);
+  useEffect(()=>{if(!game)return;let current=true;setDescription(null);loadGameDescriptions(lang).then(data=>{if(current)setDescription({lang,data})},()=>{if(current)setDescription({lang,error:true})});return()=>{current=false}},[game,lang,descriptionAttempt]);
   const [recent, setRecent] = useState([]);
   const t = translations[lang];
   useEffect(() => {
@@ -112,7 +113,7 @@ export default function Catalog({ categoryIndex = '' }) {
     const group = groups.find(item => String(item.index) === String(index));
     router.push(group ? `/${group.slug}/` : '/');
   }
-  const translatedDescription = translatedGameDescription(game, lang, viDescriptions, multilingualDescriptions, englishDescriptions);
+  const translatedDescription = description?.lang===lang&&description.data?translatedGameDescription(game,lang,description.data.vi,description.data.multilingual,description.data.en):null;
   function openGame(g) { setGame(g); setPlaying(false); }
   function playGame() {
     const updated = [game.url, ...recent.filter(url => url !== game.url)].slice(0, 10);
@@ -123,7 +124,7 @@ export default function Catalog({ categoryIndex = '' }) {
     return <button className="game-card" type="button" key={`${g.url}-${i}`} onClick={() => openGame(g)}>
       {/* Game artwork is hosted by the original provider. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={g.img} alt="" loading="lazy" /><span>{g.titolo}</span>
+      <img src={g.img} alt="" loading="lazy" decoding="async" width="154" height="154" /><span>{g.titolo}</span>
     </button>;
   }
   return <main className="catalog-page">
@@ -142,9 +143,9 @@ export default function Catalog({ categoryIndex = '' }) {
       {pages > 1 && <nav className="pagination"><button type="button" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} aria-label={t[11]}>‹</button><span>{page} / {pages}</span><button type="button" onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page >= pages} aria-label={t[12]}>›</button></nav>}
     </section> : <div className="category-list">
       {groups.filter(group => !category || String(group.index) === category).map(group => <CategoryRow key={group.index} title={t[13][group.index]} labels={t}
-        items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase()))} card={card}
+        items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase())).slice(0,12)} card={card}
         onShowAll={() => selectCategory(group.index)} />)}
     </div>}
-    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section ref={dialogRef} className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><img className="game-info-art" src={game.img} alt="" /><h2>{game.titolo}</h2>{!translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}<p lang={translatedDescription ? lang : sourceDescriptionLanguage(game, englishDescriptions)} dir="auto">{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
+    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section ref={dialogRef} className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><img className="game-info-art" src={game.img} alt="" /><h2>{game.titolo}</h2>{(!description||description.lang!==lang||description.error)?<ProgressiveStatus failed={description?.lang===lang&&description.error} onRetry={()=>setDescriptionAttempt(n=>n+1)}/>:<>{!translatedDescription&&<p className="translation-notice">{fallbackNotices[lang]}</p>}<p lang={translatedDescription?lang:sourceDescriptionLanguage(game,description.data.en)} dir="auto">{translatedDescription||game.desc}</p></>}<button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
   </main>;
 }

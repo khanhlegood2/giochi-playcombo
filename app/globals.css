@@ -175,3 +175,8 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 
 /* Keep the brand's click target close to its visible mark in the footer grid. */
 .site-footer-inner > .brand { justify-self: start; }
+
+/* Progressive rendering: static reserved space, not a full-page animation gate. */
+.progressive-status{min-height:3rem;color:var(--ink-muted);line-height:1.5;overflow-wrap:anywhere}.progressive-status button{min-height:44px;padding:10px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface-control);color:var(--ink);cursor:pointer}.progressive-status button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.route-loading>section{padding-block:32px;min-height:50vh}.route-loading-shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.route-loading-shapes span{display:block;aspect-ratio:1;border-radius:10px;background:var(--surface-image)}
+@media(max-width:600px){.catalog-page{padding-inline:12px}.catalog-page .controls input,.catalog-page .controls select,.category-arrows button,.pagination button{min-height:44px}.category-arrows button,.pagination button{min-width:44px}.route-loading{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.category-scroll{scroll-behavior:auto}.game-card img{transition:none}}

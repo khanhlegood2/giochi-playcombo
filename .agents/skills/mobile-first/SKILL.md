@@ -1,0 +1,14 @@
+---
+name: mobile-first
+description: Required for all project UI changes. Optimize phone browsing and instant game discovery first, then progressively enhance tablet and laptop without copying Poki branding or claiming measured parity.
+---
+# Mobile-first — project-wide
+
+Audience: phone users browsing/playing casual games and parents reading reviews. Take Poki as a usability reference (fast discovery, compact art-led catalog, easy play/back), not a template, logo, dataset or performance certification.
+
+- Design/test 320, 360, 390 and 430 CSS-pixel widths before 768/1024/1440. Base CSS is phone-friendly; add tablet/desktop enhancement. Avoid forcing users through a desktop hero/sidebar before reaching search/play. Do not hide essential text/actions solely to fit.
+- Touch targets aim at least 44×44 CSS pixels, with spacing; no hover-only controls. Inputs should avoid iOS focus zoom (normally 16px). Account for safe areas, virtual keyboards, long titles, translated labels and Arabic RTL. Preserve visible focus and logical reading/tab order.
+- Keep useful content visible while heavy sections load; avoid eager offscreen images, oversized initial DOM and speculative multi-route downloads on constrained networks. Give images explicit dimensions/aspect ratios and appropriate priority only to likely LCP imagery. No autoplay embeds or expensive motion before intent.
+- Use minmax(0,1fr), min-width:0, wrapping and responsive spacing. Verify document scrollWidth <= viewport width without masking actual overflow using global clipping. Keep game canvases/iframes accessible and usable with fullscreen/back. Do not assume every external game itself is responsive.
+- Test scrolling, orientation, slow optional chunks, loading/error/empty states, keyboard and reduced motion on a real device when available. Browser emulation is evidence of layout only, not proof of touch, Safari, accessibility or device performance.
+- Capture route/viewport/locale/state for evidence; record remaining weaknesses through design-quality. Do not silently replace existing design, auth flows or user privacy decisions.

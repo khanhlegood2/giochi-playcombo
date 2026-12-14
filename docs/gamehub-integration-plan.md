@@ -138,3 +138,14 @@ not a backend query, persistence, catalog mapping or authorization rule.
 Unit tests cover status/title matching and browser tests cover hidden additions,
 visible edits, status-change disappearance, invalid-save/cancel preservation,
 focus and local-only requests across all twelve narrow-screen languages.
+
+### Player/parent review perspective follow-up
+
+See `docs/gamehub-review-reference-update.md` for the pinned upstream re-review
+and explicit product differences. Sample report cards now distinguish fictional
+player and parent reviewers with self-declared labels and a non-certification
+warning. Simulated public visitor reviews can show the profile's current role;
+private profiles do not disclose that role while reviews/name remain visible.
+This is local presentation only, not a new backend field, verified family role,
+age-suitability rating, parent permission, historical role record or production
+privacy protection. Twelve-language copy still requires human review.

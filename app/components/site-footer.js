@@ -21,7 +21,7 @@ export default function SiteFooter() {
       <SiteBrand />
       <nav className="footer-nav" aria-label={labels[7]}>
         <p className="footer-nav-label">{labels[7]}</p>
-        <div className="footer-links">{routes.map((href, index) => <Link onNavigate={event=>guard(event,href)} href={href} key={href} aria-current={normalize(pathname) === normalize(href) ? 'page' : undefined}>{labels[index]}</Link>)}<Link onNavigate={event=>guard(event,'/studios/')} href="/studios/" aria-current={normalize(pathname) === normalize('/studios/') ? 'page' : undefined}>{studioDirectory[lang][0]}</Link><Link onNavigate={event=>guard(event,'/family/')} href="/family/" aria-current={normalize(pathname) === normalize('/family/') ? 'page' : undefined}>{familyPreview[lang].nav}</Link></div>
+        <div className="footer-links">{routes.map((href, index) => <Link prefetch={false} onNavigate={event=>guard(event,href)} href={href} key={href} aria-current={normalize(pathname) === normalize(href) ? 'page' : undefined}>{labels[index]}</Link>)}<Link prefetch={false} onNavigate={event=>guard(event,'/studios/')} href="/studios/" aria-current={normalize(pathname) === normalize('/studios/') ? 'page' : undefined}>{studioDirectory[lang][0]}</Link><Link prefetch={false} onNavigate={event=>guard(event,'/family/')} href="/family/" aria-current={normalize(pathname) === normalize('/family/') ? 'page' : undefined}>{familyPreview[lang].nav}</Link></div>
       </nav>
     </div>
   </footer>;

@@ -79,3 +79,130 @@ This is **not a production fix**. Real PostgreSQL tests show a review UPDATE can
 The new case action locks profile → catalog → review slot → guard → review, while existing **fenced** writers lock profile → catalog → slot before touching reviews. Local PostgreSQL tests exercise writer-first and moderator-first: both complete and a current or later replacement remains hidden. This is a narrow tested result, **not a general deadlock or safety guarantee**. An unfenced/direct writer that locks the review before the guard recreates the `40P01` deadlock in the same PostgreSQL test. The older `game9k_hub_moderate_review_draft` also does not participate in this order, and direct privileged writers, in-flight requests, triggers, account deletion cascades, transaction isolation, other paths and lock upgrades remain unproven. Revoking the known client/service grants does not remove inherited custom-role privileges or cancel in-flight work. The earlier cutover counterexample still applies.
 
 This case captures no copy of the reported content, no immutable evidence, action rationale or audit. A deliberate test shows that a hold on an older case can hide an entirely different newer review from the same author/game. That behavior can be unfair or abused; it is not an approved moderation policy. There is no case queue, staff UI, identity provisioning, independent review, trusted evidence, appeal, release/unhold workflow for an absent review, abuse prevention, retention policy, or safety and legal review. Reports or cases can be deleted with an account, while a guard may remain if only the reporter deletes their account. It needs an explicit decision about privacy, account deletion, safety and evidence, not silent indefinite retention. Current public RPCs do not supply the report target tokens. Everything remains unwired and all client/service grants revoked. **Do not deploy or treat these experiments as a moderation system.**
+
+### Review save receipt thought experiment
+
+`supabase/drafts/gamehub_review_receipt_experiment.sql` is a **disposable-only** extension to the base and fenced-review drafts, not an application feature or migration. It explores an account-scoped operation ID and SHA-256 fingerprint of the exact save arguments. In PGlite and two local PostgreSQL sessions, an exact concurrent retry waits for the first transaction and returns the same committed review revision; reusing that operation ID with different input fails. If the first transaction rolls back, the waiting retry can perform the save. A mismatched authenticated user is rejected, records cascade with profile/account deletion, and the test temporarily grants only the relevant functions. The experiment permanently changes no production permissions or data.
+
+**This is not a safe retry or recovery system:**
+
+- PostgreSQL reproducibly reports **`40P01`** if one transaction already holds the review slot and then tries the same receipt while another holds the receipt and waits for the slot. This is a deliberately constructed test-only interleaving, not proof every normal user path produces that deadlock; all preparation, review, report/moderation, account deletion, in-flight and privileged write paths must be audited as a whole. There is no deadlock retry or unknown-outcome policy.
+- An exact retry returns a **past commit receipt**, not proof that the review is still present, visible, unchanged, or attributed to a current profile. A test deletes the review and then receives the old revision on replay. Moderation, profile privacy, game withdrawal, account deletion and later writes complicate any UI interpretation; the experiment does not update the existing adapter or show a success message.
+- A missing receipt cannot distinguish no attempt, rollback, an in-flight transaction, cleanup or an earlier deleted account. The test observes no receipt while the first transaction has written but has not committed. There is no separate safe receipt lookup, intent preparation receipt, persistent client journal, operation-ID generation, request expiration, quota, retention, abuse protection or user-controlled recovery. Replaying requires the exact original arguments; storing a client copy raises additional privacy and security questions.
+- A fingerprint is not encryption, anonymity, provenance, an identity proof or a mathematically collision-free representation. Because much of the input may be guessable, hashes can enable guessing/linkability. Receipt metadata and revision tokens remain sensitive; account deletion currently erases them and permits loss of recovery evidence. No retention/legal/privacy decision is implied. A privileged owner can alter or bypass constraints and triggers.
+- The function relies on the earlier experimental fence and inherits its unfenced-writer/cutover issues, moderation delete-and-recreate bypass, old snapshots and unresolved access model. No real PostgREST, production auth, staging, index/load, deletion, privilege-inheritance, backup/recovery or observability validation exists. **Do not grant, deploy, wire, automatically retry, or treat these drafts as production-ready.**
+
+#### Cooperative slot-first alternative
+
+`gamehub_review_receipt_order_experiment.sql` adds a second, still inert test-only function that first takes profile → catalog → review slot, then reserves/reads the receipt and changes the review. A local PostgreSQL test reproduces the earlier slot-first-holder scenario with **both** writers following this order: the second writer waits for the slot, then the exact replay returns the first receipt. This is a narrow interleaving, not an exhaustive deadlock or correctness proof. The original receipt-first function remains in the disposable schema and must never be enabled alongside this one.
+
+Another real PostgreSQL counterexample uses a test-only uncooperative receipt-first reservation: it holds an uncommitted receipt while the ordered writer holds the slot and waits for that receipt; the first transaction then attempts to prepare the slot. PostgreSQL returns **`40P01`**. Other bypassing functions, old in-flight requests, deletion cascades, moderation triggers, different operation IDs/games, privilege changes, snapshot isolation, timeouts, cancellation and recovery remain unproven. The ordered function intentionally permits a matching old receipt after a review has been deleted, which is not a current-state assertion. All receipt privacy, retention, journal and moderation gaps listed above still apply. **Do not deploy either function, grant them, wire an adapter or interpret this as safe retry.**
+
+#### Read-only receipt lookup experiment
+
+`gamehub_review_receipt_lookup_experiment.sql` and the unwired `lib/gamehub-review-receipt-lookup-draft.js` explore a separate read-only lookup rather than retrying a save. In disposable tests the lookup is account-scoped and compares the original operation ID **and all original save arguments**, including the content, against the stored fingerprint. A match returns an explicitly named `past_commit`/`observed_past_commit` and the old revision; no match returns `unknown`, not `failed` or permission to retry. Invalid credentials and invalid input are not treated as absence. The adapter strictly validates responses, requires a supplied verified context and abort signal, suppresses late reads on auth changes, and makes no automatic write or retry. A test of the real Supabase request builder uses a mock fetch and confirms that text is in the POST body, not the URL; this is not a PostgREST or live Supabase test.
+
+A real local PostgreSQL test observes `unknown` while the original save is uncommitted, and still observes `unknown` after commit inside an older REPEATABLE READ snapshot; a fresh read sees the old commit receipt. After deletion of the review, the same lookup still reports the past commit. A PGlite test verifies input mismatch, owner isolation, account deletion, and temporary test-only grants. These outcomes mean **neither state proves the current review or that a pending write has settled**. The earlier deadlock, moderation bypass, uncooperative writers and cutover risks are unchanged.
+
+This lookup requires the entire exact original content and tokens, which may not be available after reload and may require insecure storage or retransmission if implemented carelessly. There is no journal, independent verification of its contents, retention/expiry, explicit retry protocol, content confidentiality, quota/rate limit, production authorization, trusted operation-ID lifecycle, replicated-read consistency or recovery UX. Hashes are not secret or collision-free proofs, and the lookup's timing/metadata may still carry information. In particular, `unknown` also covers an operation ID reused for different arguments, a deleted receipt or account, and an old snapshot. Response cancellation cannot undo a request or ensure server-side visibility revocation. **No client/service grants, real network call, UI, production database write or migration is included; do not deploy, wire, or automatically retry based on this experiment.**
+
+#### Explicit intent-fence experiment
+
+`gamehub_review_receipt_resolution_experiment.sql` and unwired `lib/gamehub-review-receipt-resolution-draft.js` explore a user-confirmed **write**, not a read or automatic retry. The function locks profile → catalog → the user's game slot, checks a receipt against the full original operation, and, if none matches, rotates the slot only when its current intent equals the supplied intent. It does not rotate a newer distinct intent. A matching receipt yields `observed_past_commit`; otherwise the adapter reports `fence_processed_unknown`. An interrupted or malformed response after dispatch is `unknown`, because even the fence itself may have committed. A test-only PGlite bridge and real PostgreSQL sessions cover both writer-first and fence-first orderings, an invisible uncommitted old receipt, rollback and a REPEATABLE READ `40001`. The PostgreSQL test is repeated locally; it is not a real PostgREST/Supabase test or a complete proof.
+
+**These labels do not mean success, failure, safe retry, current review state, or that every older request is settled.** In the tested cooperative fence-first ordering an ordered writer using the same intent fails after the fence commits, and in the tested writer-first ordering the fencer waits then sees its receipt. A deliberately enabled old **unfenced** writer can still save after the fence. If receipt history was deleted after a successful commit, the function returns `fence_processed_unknown` even though the review exists. A mismatched/reused operation ID combined with a newer supplied intent can invalidate that newer operation; another tab may also share that intent. Explicit confirmation in this experiment does not resolve those product, user-experience or safety issues.
+
+The fence cannot establish a trusted operation-to-intent association, protect against a privileged bypass or UUID collision, solve receipt retention/guessable hashes, enforce cross-device consent, prevent all lock cycles, provide evidence of review visibility, or detect an old request that ignores its slot. The earlier receipt-first deadlock and uncertain cutover remain. The full original content and operation tokens are needed, with no safe journal, production deadline, quota, retry, database grant, auth verifier, staging deployment or user interface. The included client code and SQL are **unwired and disposable-only: do not deploy, grant, auto-retry, or tell a user their write was resolved based on them.**
+
+#### Operation-bound preparation experiment
+
+`gamehub_review_bound_operation_experiment.sql` is a **disposable-only** alternative built on the preceding receipt drafts. A test-only, explicitly confirmed preparation binds an account-scoped operation ID and game to a server-generated intent and fingerprint of the exact requested save. The test-only bound save verifies that binding before using the ordered receipt function. The confirmed bound fence accepts an operation ID and game, looks up its stored intent, and rotates only that intent if it is still current; it does not accept an arbitrary intent or original review text from the caller. Reusing a preparation ID fails and the attempted slot rotation rolls back. PGlite and local socket PostgreSQL tests show that, in the tested cooperative cases, resolving an older bound operation does not invalidate a later distinct operation; both save-first and fence-first interleavings are exercised.
+
+This is **not a production recovery solution**. Preparing is itself an uncertain write: a concurrent resolver cannot see an uncommitted preparation, and a missing operation or an error does not prove that preparation failed. A matching receipt still means a **past commit**, not current visibility or state. A deleted receipt yields `fence_processed_unknown` even if the review was saved; deletion of an account removes the binding and evidence. Fingerprints are not anonymous, secret, collision-proof or proof of source; account/game/intent associations are retained with no quota, expiration, legal policy, cleanup, user consent design or secure journal. An operation ID is client-supplied, with no trustworthy generation or lifetime guarantee.
+
+Most importantly, the older ordered receipt RPC can still be called if mistakenly enabled: a test saves **different content** under the same operation and intent, bypasses this binding, and the bound fence returns unknown even though the review committed. Unfenced writers and old in-flight requests remain additional bypasses. The previous `40P01` receipt/slot cycle with noncooperative writers, catalog/identity trust, moderation and deletion races, privilege inheritance, lock-order audit, cutover, auth verification, abuse limits, UI and delivery/retry guarantees are unresolved. The test-only functions deliberately leave older drafts present; no grants, routes, integration or migrations are added. **Do not deploy, auto-retry, claim a settled outcome, or enable these functions.**
+
+#### Read-only observation of a bound preparation
+
+`gamehub_review_bound_prepare_lookup_experiment.sql` and the unwired `lib/gamehub-bound-prepare-lookup-draft.js` explore observing a **past** bound preparation without issuing another write. The test-only SQL checks the authenticated user, operation ID, game and fingerprint reconstructed from the original proposed input; it returns `past_preparation` with the stored intent or `unknown` for a missing/mismatched binding. The adapter returns `observed_past_preparation` or `unknown`, validates exact response shapes, suppresses stale replies on account change and never automatically retries or sends a save. Tests temporarily grant only the relevant functions in disposable databases; a mocked Supabase builder puts sample text in the POST body, not the URL. No real Supabase/PostgREST call, migration, grant or UI is included.
+
+A socket PostgreSQL test shows `unknown` while a preparation is uncommitted and after it commits when read inside an older REPEATABLE READ snapshot; a fresh read observes the prior token. Another preparation then invalidates that token, but the lookup still reports the same **past** token, and attempting to use it in the bound save fails. A mistakenly enabled older receipt RPC can use a newly observed token with **different** content, bypassing the bound-input check. Consequently neither `unknown` nor `observed_past_preparation` proves the outcome is settled, that the token is still current, or that a save is safe or authorized. The SQL returns a sensitive intent: it must not be logged, exposed to other users, or persisted casually.
+
+The lookup still requires the exact original content and other arguments, with no trusted client journal, retention/expiry, operation-ID lifecycle, privacy/legal review, quota, recovery UI, production identity verifier, staging validation or delivery-time revocation. The fingerprint is not anonymous or a collision-free proof; account deletion or cleanup erases the binding. The old RPC bypass, receipt deadlock, unfenced in-flight writers, moderation and cutover issues remain. **Do not deploy, grant, wire, automatically retry, or interpret this experiment as a production recovery protocol.**
+
+#### Cutover privilege gaps and disposable metadata inventory
+
+The earlier `gamehub_review_fenced_cutover_experiment.sql` is **not a complete lockdown**. Negative tests with PGlite and a private socket PostgreSQL cluster now demonstrate three separate counterexamples, with deliberately arranged roles and grants (these are not claims about the live Supabase project):
+
+1. An inherited `EXECUTE` grant on the ordered legacy receipt RPC survives the old cutover. It can write different content using a bound intent because that RPC bypasses the bound-input check.
+2. An inherited `UPDATE(content)` grant survives, although `has_table_privilege(..., 'UPDATE')` returns false. A column grant alone does not prove a usable write: RLS, policies, other required permissions and actual session roles also matter.
+3. An executable `SECURITY DEFINER` wrapper under an unrelated name can call the old RPC as its owner, even when `authenticated` cannot execute that RPC directly. Removing a direct grant therefore does not establish that a reachable call path is gone. The existing concurrent test separately shows an old dispatched call can commit after the cutover.
+
+`supabase/preflight/gamehub_review_acl_inventory_disposable.sql` is a **read-only, disposable-only research aid**, tested against both local engines. It lists the three test roles and memberships, effective table and column privileges for explicitly named draft relations, plus function metadata and effective execute/schema usage across non-system schemas. Its point is to expose observations like the above, **not** to certify security. Missing roles or relations are absent rather than safe; role inheritance and `SET ROLE` semantics, owner/superuser/bypass-RLS powers, policy effects, grants to other principals, views, triggers, dependencies, overloads, external and dynamically invoked writers, and all wrappers/call paths still need independent review. It deliberately does not inspect function bodies, execute writers, change grants or wait for in-flight sessions. Catalog results are only a transaction snapshot; privileges, code and sessions can change immediately afterward. Function metadata can itself be sensitive; avoid publishing/logging it without review.
+
+Before considering any real cutover, establish the trusted scope and inventory of **all** actual writers and principals, role and owner capabilities, functions/views/triggers and external workers, policies and cascade paths; review source and dynamic SQL; plan and test a write-quiescence barrier and rollback in an authorized disposable/staging environment; and verify privileges both before and after. Never infer that `REVOKE`, `DROP`, this inventory, or a missing receipt cancels a dispatched request. Staging remains unavailable without the prohibited upgrade; no SQL was applied to Supabase. These results are blockers, not a production cutover plan.
+
+#### Minimal review role projection (unwired, disposable only)
+
+The visitor prototype added a self-declared player/parent label for public
+profiles, but the older review SQL functions intentionally did not return a role
+at all. `gamehub_review_role_projection_experiment.sql` explores this difference
+in a **separate** read-only test function; it does not replace or grant an existing
+API or change its strict adapter contract. The output is a bounded first twenty
+reviews plus `has_more`, ordered like the base draft, not a pageable or complete
+listing. No cursor or total count is added. Its public role is current profile
+metadata, not the author's role at review creation or a verified parent claim.
+
+For a public profile the experimental item has exactly `name`, `username`,
+`rating`, `content`, UTC `date`, and `declared_role`. For a private profile the
+`declared_role` key is **omitted**, `username` is null, and review/name remain as
+requested. Bio, status, membership, revision and user UUID never appear in the
+item. Unknown/null/inactive games return the same empty shape. All three client
+roles are denied by default; tests grant only the experimental function inside
+disposable databases. There is no UI/import/adapter wiring or production grant.
+
+PGlite tests assert exact keys, role changes, privacy changes, inactive/unknown
+games, the twenty-row bound and account cascade deletion. A real socket
+PostgreSQL test shows a fresh read omits private role/username, **but an existing
+REPEATABLE READ snapshot still returns the previously public role/username after
+the privacy change**, and retains the entire former review after account deletion
+and catalog withdrawal. A client-held response also remains in memory after a
+new read is empty. Rechecking with this function therefore does not establish
+delivery-time privacy, revocation, deletion or settlement. It cannot retract
+already observed public information. No claim is made that one statement, RLS,
+a new read or a fresh browser render solves stale transaction/cache delivery.
+
+Production remains blocked on authorized staging, read/response lifetime and
+cache policy, minimal projection/translation/privacy review, authentication,
+moderation/evidence, retention and cascade design, trusted catalog identities,
+cutover/quiescence and writer/privilege gaps documented above. The experiment is
+not a migration, safe-to-enable endpoint or production recommendation. Do not
+deploy, grant or substitute it for the existing review adapters.
+
+#### Strict parser for the role-projection experiment
+
+`lib/gamehub-review-role-projection-draft.js` is a pure, **unwired** parser for
+only the experimental role projection. It makes no network calls, reads no
+auth/session state and does not replace existing adapters or their contracts.
+It accepts only exact own enumerable data fields, rejects accessors/symbol or
+hidden extras, checks a dense maximum-twenty item array and validates the
+`has_more` bound. Names, dates, Unicode scalar text, usernames, ratings and
+role values are bounded/checked; private username-null rows must omit the role,
+while non-null usernames require a player/parent role. It returns new frozen
+objects/array, mapping `declared_role` to `declaredRole` and `has_more` to
+`hasMore`. Errors use a fixed message without input values. The code does not
+log, render HTML, persist, retry or establish a JavaScript sandbox. Name checks
+follow the older read-draft constraints rather than claiming universal Unicode
+spoof detection or parity with the newer local settings validator.
+
+The username/role relationship is only a **payload consistency convention**;
+it cannot prove the source is authorized, complete or even truthful. A stale
+server response with an old non-null username and role still satisfies that
+shape. Tests feed actual PGlite and socket PostgreSQL results through the parser:
+a fresh private row omits `declaredRole`, but a REPEATABLE READ response after
+privacy change still parses the former parent role. The original server issue
+therefore remains fully open. No freshness, game binding, caller identity,
+delivery-time privacy, deletion, moderation or catalog provenance can be
+inferred from successful parsing. It must not be used to enable the endpoint
+or claim production readiness. No production grants, wiring or SQL changes
+are part of this parser follow-up.

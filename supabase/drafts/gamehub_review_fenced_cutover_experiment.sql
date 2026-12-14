@@ -4,6 +4,9 @@
 -- access. It does not provision fenced RPC grants, prove all users' effective
 -- role memberships, stop privileged DB owners, cancel in-flight statements,
 -- or establish a safe production deployment/rollback barrier.
+-- Later negative tests also show inherited EXECUTE on other writer functions,
+-- column-level grants and executable SECURITY DEFINER wrappers can survive.
+-- Never treat this old experiment as a complete privilege or writer audit.
 begin;
 revoke all on public.game9k_hub_reviews_draft,public.game9k_hub_review_slots_draft from public,anon,authenticated;
 do $$begin if exists(select 1 from pg_catalog.pg_roles where rolname='service_role') then

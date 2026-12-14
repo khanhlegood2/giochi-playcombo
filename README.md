@@ -2,6 +2,14 @@ https://www.playcombo.it/
 
 # Giochi PlayCombo / Game9K
 
+## Kim chỉ nam Game9K
+
+[Hiến chương sứ mệnh Game9K — Chơi trong Ánh sáng, Lớn lên trong Yêu thương](docs/game9k-north-star-charter.md)
+thống nhất nền tảng Lời Chúa, văn hóa 3K–9K, tuyển chọn game, Game Plan,
+Highlights trong review, loyalty và Launchpad theo phiên bản. Đây là định hướng
+đề xuất v0.1, không phải thông báo các tính năng đã phát hành hoặc chứng nhận
+an toàn/pháp lý. Tài liệu phân biệt rõ hiện trạng, mục tiêu và cổng phê duyệt.
+
 Questo repository Game9K è un fork che include anche un frontend Next.js e altre funzionalità descritte sotto. Il progetto PlayCombo originale è disponibile su [playcombo.it](https://www.playcombo.it/).
 
 ## Descrizione

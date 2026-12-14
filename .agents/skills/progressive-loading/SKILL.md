@@ -25,3 +25,9 @@ description: Apply to every route, component and data-loading change in this rep
 - Freeze code/tests/build for a full regression run. Editing a late-loaded browser
   test while the suite uses an earlier build can produce misleading failures.
   Rebuild, rerun targeted checks, then run the matching immutable full suite.
+
+Provider artwork can fail before hydration attaches onError: check a mounted
+image's complete/naturalWidth as well as its error event. Keep its reserved ratio,
+retain the adjacent game title as the accessible name, and show a small decorative
+fallback without retry loops or third-party fallback requests. Render per-card
+fallback vectors only on failure; measure any added SSR wrapper markup honestly.

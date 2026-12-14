@@ -94,7 +94,7 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 .game-card:hover img, .game-card:focus-visible img { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--accent); }
 .catalog-page .game-card:focus-visible img { transition: none; }
 .catalog-page .game-card:focus-visible { outline-offset: 5px; }
-.game-card span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 2.6em; margin-top: 10px; overflow: hidden; overflow-wrap: anywhere; color: var(--ink-card); font-size: 14px; font-weight: 650; line-height: 1.3; white-space: normal; }
+.game-card .game-card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 2.6em; margin-top: 10px; overflow: hidden; overflow-wrap: anywhere; color: var(--ink-card); font-size: 14px; font-weight: 650; line-height: 1.3; white-space: normal; }
 .show-all { flex: 0 0 154px; align-self: flex-start; min-height: 154px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-button); color: var(--accent); font-weight: bold; cursor: pointer; }
 .show-all:hover, .show-all:focus-visible { background: var(--surface-button-hover); }
 .catalog-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
@@ -106,8 +106,8 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 34px; }
 
 /* The game dialog keeps its controls visible on small and short screens. */
-.overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: var(--surface-overlay); }
-.dialog { position: relative; width: min(100%, 1000px); height: min(80vh, 700px); overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); }
+.dialog::backdrop { background: var(--surface-overlay); }
+.dialog { position: fixed; inset: 0; margin: auto; padding: 0; color: var(--ink); width: min(calc(100% - 40px), 1000px); max-width: none; max-height: calc(100dvh - 40px); height: min(80vh, 700px); overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); }
 .close { position: absolute; z-index: 2; right: 14px; top: 14px; background: var(--surface-muted); }
 .game-info { display: flex; height: 100%; min-height: 0; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 50px; text-align: center; }
 .game-info h2 { max-width: 100%; margin: 4px 0; font-size: clamp(24px, 3vw, 36px); line-height: 1.15; overflow-wrap: anywhere; }
@@ -138,7 +138,7 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
   .category-scroll .game-card, .show-all { flex-basis: 120px; }
   .show-all { min-height: 120px; }
   .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; }
-  .game-card span { font-size: 12px; }
+  .game-card .game-card-title { font-size: 12px; }
   .dialog { height: min(75dvh, 700px); }
   .game-info { padding: 30px; }
 }
@@ -183,3 +183,6 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 /* Keep optional workspaces legible without a disruptive full-page error. */
 .progressive-workspace{min-height:16rem;padding-block:24px}.progressive-workspace-error{min-height:12rem}.progressive-workspace .progressive-status{max-width:44rem}.game-info>.progressive-status{flex:none;max-width:100%;font-size:13px}.game-info>.progressive-status p{overflow:visible}.game-info>.play,.game-info>.game-info-art{flex-shrink:0}
 @media(max-width:600px){.language-toolbar .language select,.studio-page .language select{min-height:44px}.close{width:44px;height:44px}.game-info{padding:64px 18px 20px;gap:10px;justify-content:flex-start;overflow-y:auto}.game-info>p[dir=auto]{flex-shrink:0;overflow:visible}.game-info-art{width:clamp(64px,14dvh,110px);height:auto}.game-info h2{font-size:clamp(22px,6vw,30px)}.game-info>.play{position:sticky;bottom:0;box-shadow:0 0 0 5px var(--surface-raised)}}
+
+/* Decorative provider art: stable square geometry even when offline/blocked. */
+.game-artwork{display:block;position:relative;aspect-ratio:1;overflow:hidden;border-radius:9px;background:var(--surface-image);isolation:isolate}.game-artwork>img{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}.game-artwork-placeholder{position:absolute;inset:20%;width:60%;height:60%;stroke:var(--ink-muted);stroke-width:1.5;opacity:.55}.game-artwork[data-unavailable]>img{opacity:0}.game-card .game-artwork{margin:0;min-height:0}.game-info>.game-artwork{flex-shrink:0}.dialog .close{width:44px;height:44px}.game-card:hover .game-artwork,.game-card:focus-visible .game-artwork{box-shadow:0 0 0 2px var(--accent)}

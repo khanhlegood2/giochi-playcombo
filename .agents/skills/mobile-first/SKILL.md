@@ -22,3 +22,12 @@ as well as portrait: close/play, scroll access to the full description, focus
 containment and restored opener focus. CSS reduced-motion alone cannot override
 an explicit JavaScript `scrollBy({behavior:'smooth'})`; select instant behavior
 when the media query requests reduction.
+
+For dialogs prefer a native modal (`showModal`) where supported and styled to the
+existing design: it isolates the page background, unlike aria-modal alone. Test
+Tab/Shift+Tab, programmatic focus attempts to header/footer, explicit close,
+Escape, backdrop click versus drag, restored scroll and the actual opener node.
+If playing inserts a recent-games row, a positional `first()` locator no longer
+identifies that opener. Cross-origin game keys cannot be intercepted reliably;
+verify a keyboard path back to the close control, not a false universal Escape
+promise. Native dialog/browser support and real screen readers still need review.

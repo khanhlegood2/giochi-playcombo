@@ -12,6 +12,7 @@ import { translatedGameDescription, sourceDescriptionLanguage } from '../lib/gam
 import { useLanguage } from './components/language';
 import SiteHeader from './components/site-header';
 import ProgressiveStatus from './components/progressive-status';
+import GameArtwork from './components/game-artwork';
 import {loadGameDescriptions} from '../lib/load-game-descriptions';
 
 
@@ -84,29 +85,13 @@ export default function Catalog({ categoryIndex = '' }) {
     if (!game) return;
     const previouslyFocused = document.activeElement;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const dialog = dialogRef.current;
-    dialog?.querySelector('button')?.focus();
-    const onKey = event => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setGame(null);
-        setPlaying(false);
-      } else if (event.key === 'Tab' && dialog) {
-        const controls = Array.from(dialog.querySelectorAll('button:not(:disabled), iframe, a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'));
-        if (!controls.length) { event.preventDefault(); return; }
-        const first = controls[0];
-        const last = controls[controls.length - 1];
-        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
-          event.preventDefault(); last.focus();
-        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
-          event.preventDefault(); first.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    // Native modal top layer makes the rest of the document inert, including
+    // footer and header. The browser owns focus containment, also for iframes.
+    dialog.showModal();
     return () => {
-      window.removeEventListener('keydown', onKey);
+      dialog.close();
       document.body.style.overflow = previousOverflow;
       if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus();
     };
@@ -128,6 +113,19 @@ export default function Catalog({ categoryIndex = '' }) {
   const translatedDescription = currentDescription?.data
     ? translatedGameDescription(game, lang, currentDescription.data.vi, currentDescription.data.multilingual, currentDescription.data.en)
     : null;
+  function closeGame() { setGame(null); setPlaying(false); }
+  const backdropPointer = useRef(false);
+  function outsideDialog(event) {
+    const box = event.currentTarget.getBoundingClientRect();
+    return event.target === event.currentTarget && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+  }
+  function containDialogTab(event) {
+    if(event.key!=='Tab')return;
+    const controls=Array.from(event.currentTarget.querySelectorAll('button:not(:disabled),iframe,[tabindex="0"]')).filter(el=>el.getClientRects().length);
+    const destination=event.shiftKey?controls.at(-1):controls[0];
+    const boundary=event.shiftKey?controls[0]:controls.at(-1);
+    if(destination&&document.activeElement===boundary){event.preventDefault();destination.focus();}
+  }
   function openGame(g) { setGame(g); setPlaying(false); }
   function playGame() {
     const updated = [game.url, ...recent.filter(url => url !== game.url)].slice(0, 10);
@@ -136,9 +134,7 @@ export default function Catalog({ categoryIndex = '' }) {
   }
   function card(g, i) {
     return <button className="game-card" type="button" key={`${g.url}-${i}`} onClick={() => openGame(g)}>
-      {/* Game artwork is hosted by the original provider. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={g.img} alt="" loading="lazy" decoding="async" width="154" height="154" /><span>{g.titolo}</span>
+      <GameArtwork src={g.img}/><span className="game-card-title">{g.titolo}</span>
     </button>;
   }
   return <main className="catalog-page">
@@ -160,8 +156,13 @@ export default function Catalog({ categoryIndex = '' }) {
         items={games.filter(g => group.keys.includes((g.categoria || '').toLowerCase())).slice(0,12)} card={card}
         onShowAll={() => selectCategory(group.index)} />)}
     </div>}
-    {game && <div className="overlay" onClick={() => { setGame(null); setPlaying(false); }}><section ref={dialogRef} className="dialog" role="dialog" aria-modal="true" aria-label={game.titolo} onClick={e => e.stopPropagation()}><button className="close" onClick={() => { setGame(null); setPlaying(false); }} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><img className="game-info-art" src={game.img} alt="" width="130" height="130" decoding="async" /><h2>{game.titolo}</h2>{!currentDescription?.data && <ProgressiveStatus failed={currentDescription?.error} onRetry={()=>setDescriptionAttempt(n=>n+1)}/>}
+    {game && <dialog ref={dialogRef} className="dialog" aria-modal="true" aria-label={game.titolo}
+      onKeyDown={containDialogTab}
+      onCancel={event=>{event.preventDefault();closeGame();}}
+      onPointerDown={event=>{backdropPointer.current=outsideDialog(event);}}
+      onClick={event=>{if(backdropPointer.current&&outsideDialog(event))closeGame();backdropPointer.current=false;}}
+    ><button type="button" className="close" onClick={closeGame} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><GameArtwork className="game-info-art" src={game.img} size={130} loading="eager"/><h2>{game.titolo}</h2>{!currentDescription?.data && <ProgressiveStatus failed={currentDescription?.error} onRetry={()=>setDescriptionAttempt(n=>n+1)}/>}
       {currentDescription?.data && !translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}
-      <p lang={translatedDescription ? lang : sourceDescriptionLanguage(game,currentDescription?.data?.en)} dir="auto">{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</section></div>}
+      <p lang={translatedDescription ? lang : sourceDescriptionLanguage(game,currentDescription?.data?.en)} dir="auto">{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</dialog>}
   </main>;
 }

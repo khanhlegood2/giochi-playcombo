@@ -87,3 +87,19 @@ No account or server was changed. The older SQL draft has different Unicode
 rules (notably invisible-only marks); **this helper does not establish SQL/client
 parity or server validation**. Reconcile and independently review Unicode,
 privacy, accessibility and translations before any production integration.
+
+### Preview report disclosure keyboard behavior
+
+The fictional report trigger exposes `aria-expanded` and, while open, an
+`aria-controls` reference to the active inline section. Clicking it again
+cancels instead of clearing the selection in place. Escape from the section
+cancels, clears the sample reason and restores focus to that author's trigger;
+composition-key Escape is ignored to avoid interrupting IME input. Switching
+to the other author's sample closes the old section and starts a fresh reason.
+A simulated submission still focuses its local status notice and disables the
+completed sample trigger. This is an inline disclosure, not a modal dialog:
+focus is not trapped. Browser tests cover both authors, keyboard activation,
+composition Escape, radio/cancel-button Escape, repeat clicks, reason reset,
+control-target relationships and completed state across all twelve narrow-screen
+locales, with non-local requests blocked and no writes observed. This does not
+constitute a screen-reader audit, moderation workflow or real reporting service.

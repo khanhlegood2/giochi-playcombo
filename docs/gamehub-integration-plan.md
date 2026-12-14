@@ -49,3 +49,18 @@ Removing an in-memory sample game now requires an inline confirmation explaining
 `lib/gamehub-auth-context-draft.js` is a local, unwired identity-context experiment for the existing read/write adapters. It subscribes before verification, synchronously invalidates on each auth event, ignores event/session user payloads, then calls a supplied user-scoped auth client's `getUser()` outside the callback. Each refresh has a local deadline, a monotonic context revision, cancellation and stale-response checks. It returns only `{verified, userId, revision}` to the adapters, never email, access tokens or user metadata. Auth changes cancel in-flight reads and turn already-dispatched writes into **unknown**, not success or an automatic retry. A disposable SQL test also verifies that the experimental profile RPC rejects an expected user that differs from `auth.uid()`, even if the browser has not received an account-change event.
 
 This is **not a production auth provider or a security boundary**. Its `verified` flag means only that the injected client returned a syntactically valid user with no error; a fake/compromised client can lie. Server-side token verification, RLS, `auth.uid()` checks and authorization for each operation remain essential. The test's in-process bridge is not PostgREST, and temporary test grants are not deployed. Auth revocation or changes on another device may remain undetected until a notification or explicit revalidation; the local deadline only stops waiting, it cannot ensure the network request or an already-dispatched write was canceled. There is no JWT-expiry scheduler, cross-tab/visibility lifecycle, route or UI integration, confirmed write receipt, retry/recovery policy, privacy/delivery-time revocation guarantee, or real Supabase end-to-end test. No tokens are persisted and no production SQL/grants are changed. Do not wire this to real accounts until these issues and the catalog/moderation blockers are reviewed and addressed.
+
+### Preview opinion length and validation feedback
+
+The in-memory editor now shows a localized 2,000-code-point opinion counter,
+linked to the textarea with `aria-describedby`. It deliberately counts Unicode
+code points, not graphemes: `😀` counts as one, `e` plus a combining accent as
+two, and `👩‍💻` as three. The browser's existing 4,000-UTF-16-unit cap remains
+only an input guard; the submit validator enforces the 2,000-code-point limit.
+Over-limit text is marked `aria-invalid`, blocked on submit and focused for
+correction. An opinion without stars focuses the rating selector; attempting
+to add a duplicate record focuses the game selector. No content is sent,
+persisted, automatically truncated or normalized. These are preview affordances,
+not server-side validation or production accessibility approval. Browser tests
+cover the exact emoji boundary, errors/focus, local-only requests and all twelve
+languages at narrow width; translations still require human review.

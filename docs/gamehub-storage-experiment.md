@@ -178,3 +178,31 @@ moderation/evidence, retention and cascade design, trusted catalog identities,
 cutover/quiescence and writer/privilege gaps documented above. The experiment is
 not a migration, safe-to-enable endpoint or production recommendation. Do not
 deploy, grant or substitute it for the existing review adapters.
+
+#### Strict parser for the role-projection experiment
+
+`lib/gamehub-review-role-projection-draft.js` is a pure, **unwired** parser for
+only the experimental role projection. It makes no network calls, reads no
+auth/session state and does not replace existing adapters or their contracts.
+It accepts only exact own enumerable data fields, rejects accessors/symbol or
+hidden extras, checks a dense maximum-twenty item array and validates the
+`has_more` bound. Names, dates, Unicode scalar text, usernames, ratings and
+role values are bounded/checked; private username-null rows must omit the role,
+while non-null usernames require a player/parent role. It returns new frozen
+objects/array, mapping `declared_role` to `declaredRole` and `has_more` to
+`hasMore`. Errors use a fixed message without input values. The code does not
+log, render HTML, persist, retry or establish a JavaScript sandbox. Name checks
+follow the older read-draft constraints rather than claiming universal Unicode
+spoof detection or parity with the newer local settings validator.
+
+The username/role relationship is only a **payload consistency convention**;
+it cannot prove the source is authorized, complete or even truthful. A stale
+server response with an old non-null username and role still satisfies that
+shape. Tests feed actual PGlite and socket PostgreSQL results through the parser:
+a fresh private row omits `declaredRole`, but a REPEATABLE READ response after
+privacy change still parses the former parent role. The original server issue
+therefore remains fully open. No freshness, game binding, caller identity,
+delivery-time privacy, deletion, moderation or catalog provenance can be
+inferred from successful parsing. It must not be used to enable the endpoint
+or claim production readiness. No production grants, wiring or SQL changes
+are part of this parser follow-up.

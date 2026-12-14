@@ -170,3 +170,10 @@ It is unwired and deliberately does not alter older adapters' response schemas.
 See the storage experiment: real PostgreSQL still exposes old public roles from
 an old transaction snapshot after privacy/deletion, so this is **not** a solved
 production privacy boundary or deployable API.
+
+The role-projection follow-up also has a pure strict parser in
+`lib/gamehub-review-role-projection-draft.js`, tested against disposable SQL
+results. It rejects extra/private-shaped fields and returns frozen minimal
+objects, but remains unwired: a correctly shaped stale public role still passes.
+Do not substitute schema validation for authorization, snapshot freshness,
+review/game binding or privacy revocation. Existing read adapters are unchanged.

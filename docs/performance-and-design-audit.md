@@ -248,3 +248,39 @@ Final frozen artwork/modal regression result: **1359 passed, 155 skipped,
 `/tmp/catalog-artwork-modal-full.log`. The five additional browser cases passed
 against the matching production build. Skipped deployment/synthetic-fixture tests
 remain unverified; this is not a production deployment or a real-device audit.
+
+## Post-merge semantic accessibility and tracing follow-up (PR 506)
+
+Reproducible issues fixed without backend changes:
+- Category shelves and the profile preview's pressed-button selector now have
+  named `group` semantics instead of labels on generic containers. No extra
+  region landmarks or incomplete tab widget were introduced.
+- The modal description is keyboard-focusable so long, scrollable text can be
+  read without pointer input; existing focus wrapping/restoration is preserved.
+- Star ratings expose an image role with their numeric accessible name across
+  the profile, review, visitor and game preview surfaces.
+- The demo page reads the homepage and category files through separate, fixed
+  filesystem prefixes. Its former dynamic project-root join triggered a Vercel
+  Turbopack whole-project tracing warning. A local default Turbopack production
+  build now passes without that warning; no suppression directive was added.
+
+Validation on matching frozen source/build:
+- Production build: passed with dummy Supabase public configuration, 27 static
+  pages generated. This does not exercise production credentials or migrations.
+- Full serial regression: **1364 passed, 155 skipped, 0 failed**, 1519 tests,
+  735,430ms, exit 0 (`/tmp/postmerge-accessibility-full.log`). Includes four new
+  semantic/keyboard browser cases and one filesystem-scope regression case.
+- Isolated axe-core 4.14.1 scan at 360×800 Chromium, external requests blocked:
+  home, game dialog, account, profile demo and about had zero automatic WCAG
+  2A/AA/2.1AA violations. The previous generic-container ARIA-name incompletes
+  disappeared. Contrast remains **incomplete**, not passed: home 126 nodes,
+  profile 10, about 14. Dialog/account had no incomplete rules in this scan.
+  Results are local ignored artifacts in `.cache/accessibility-audit/`;
+  axe is not a project dependency.
+
+No new overall design score: prior 86/100 remains a historical scoped assessment,
+not a rating of the entire product. Real assistive technology, Safari, physical
+mobile devices, contrast manual review and production provider behavior remain
+unassessed. Production deployment readiness/promotion was not verified by this
+local run. No manual deploy, database migration or backend adapter activation.
+Six pre-existing untracked Studio drafts remain excluded.

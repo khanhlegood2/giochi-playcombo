@@ -103,3 +103,22 @@ composition Escape, radio/cancel-button Escape, repeat clicks, reason reset,
 control-target relationships and completed state across all twelve narrow-screen
 locales, with non-local requests blocked and no writes observed. This does not
 constitute a screen-reader audit, moderation workflow or real reporting service.
+
+### Preview navigation and review error relationships
+
+Opening local settings now focuses its programmatically focusable heading,
+which also names the settings region; returning restores focus to the settings
+trigger. Review validation uses one inline alert (`hub-review-error`) referenced
+by the field with the error: the game selector for duplicate records, rating
+selector for opinions without stars, or opinion textarea for the length error.
+The textarea keeps its separate counter description when an error is added.
+Correcting a field removes its stale error reference; cancel removes the editor
+and returns to the active profile tab. Profile success status renders only for
+actual local sample saves, not a blank parallel status during a validation error.
+Settings role/visibility controls now also have field refs and error relationships
+for the validator's defensive invalid-value branches (these are not reachable by
+normal select options). Browser tests exercise settings keyboard entry/return,
+region naming, rating/length error descriptions, cleanup and cancel in all twelve
+narrow-screen languages without remote requests or writes. Real assistive-device,
+translation and privacy review remain necessary; no production authorization or
+persistence is added.

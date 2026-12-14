@@ -4,3 +4,6 @@ node_modules/
 .next/
 data/games.json
 data/deployment-info.json
+
+# Local audit evidence and generated scratch files
+.cache/

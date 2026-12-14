@@ -12,3 +12,13 @@ Audience: phone users browsing/playing casual games and parents reading reviews.
 - Use minmax(0,1fr), min-width:0, wrapping and responsive spacing. Verify document scrollWidth <= viewport width without masking actual overflow using global clipping. Keep game canvases/iframes accessible and usable with fullscreen/back. Do not assume every external game itself is responsive.
 - Test scrolling, orientation, slow optional chunks, loading/error/empty states, keyboard and reduced motion on a real device when available. Browser emulation is evidence of layout only, not proof of touch, Safari, accessibility or device performance.
 - Capture route/viewport/locale/state for evidence; record remaining weaknesses through design-quality. Do not silently replace existing design, auth flows or user privacy decisions.
+
+## Regression lessons
+
+When adding intrinsic image width/height, keep responsive CSS `height:auto` (or
+an intentional fixed box with object-fit); inspect the actual bounding rectangle
+at phone widths, not only the declared aspect-ratio. Test short landscape dialogs
+as well as portrait: close/play, scroll access to the full description, focus
+containment and restored opener focus. CSS reduced-motion alone cannot override
+an explicit JavaScript `scrollBy({behavior:'smooth'})`; select instant behavior
+when the media query requests reduction.

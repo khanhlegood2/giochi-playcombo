@@ -90,7 +90,7 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 .category-scroll .game-card { flex: 0 0 154px; }
 .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 16px; }
 .game-card { display: block; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
-.game-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; background: var(--surface-image); transition: transform .18s ease; }
+.game-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 9px; background: var(--surface-image); transition: transform .18s ease; }
 .game-card:hover img, .game-card:focus-visible img { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--accent); }
 .catalog-page .game-card:focus-visible img { transition: none; }
 .catalog-page .game-card:focus-visible { outline-offset: 5px; }
@@ -113,7 +113,7 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 .game-info h2 { max-width: 100%; margin: 4px 0; font-size: clamp(24px, 3vw, 36px); line-height: 1.15; overflow-wrap: anywhere; }
 .game-info p { max-width: 600px; min-height: 0; margin: 0; overflow: auto; color: var(--ink-muted); line-height: 1.6; }
 .game-info .translation-notice { color: var(--ink-notice); font-size: 12px; }
-.game-info-art { width: clamp(80px, 16vh, 130px); aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--surface-image); }
+.game-info-art { width: clamp(80px, 16vh, 130px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--surface-image); }
 .play { min-height: 48px; margin-top: 6px; padding: 15px 30px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: bold; cursor: pointer; }
 .play:hover { background: var(--accent-hover); }
 .dialog iframe { width: 100%; height: 100%; border: 0; }
@@ -180,3 +180,6 @@ main h1, main h2, main h3, .footer-nav a { overflow-wrap: anywhere; }
 .progressive-status{min-height:3rem;color:var(--ink-muted);line-height:1.5;overflow-wrap:anywhere}.progressive-status button{min-height:44px;padding:10px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface-control);color:var(--ink);cursor:pointer}.progressive-status button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.route-loading>section{padding-block:32px;min-height:50vh}.route-loading-shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.route-loading-shapes span{display:block;aspect-ratio:1;border-radius:10px;background:var(--surface-image)}
 @media(max-width:600px){.catalog-page{padding-inline:12px}.catalog-page .controls input,.catalog-page .controls select,.category-arrows button,.pagination button{min-height:44px}.category-arrows button,.pagination button{min-width:44px}.route-loading{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.category-scroll{scroll-behavior:auto}.game-card img{transition:none}}
+/* Keep optional workspaces legible without a disruptive full-page error. */
+.progressive-workspace{min-height:16rem;padding-block:24px}.progressive-workspace-error{min-height:12rem}.progressive-workspace .progressive-status{max-width:44rem}.game-info>.progressive-status{flex:none;max-width:100%;font-size:13px}.game-info>.progressive-status p{overflow:visible}.game-info>.play,.game-info>.game-info-art{flex-shrink:0}
+@media(max-width:600px){.language-toolbar .language select,.studio-page .language select{min-height:44px}.close{width:44px;height:44px}.game-info{padding:64px 18px 20px;gap:10px;justify-content:flex-start;overflow-y:auto}.game-info>p[dir=auto]{flex-shrink:0;overflow:visible}.game-info-art{width:clamp(64px,14dvh,110px);height:auto}.game-info h2{font-size:clamp(22px,6vw,30px)}.game-info>.play{position:sticky;bottom:0;box-shadow:0 0 0 5px var(--surface-raised)}}

@@ -90,3 +90,63 @@ only measured heavy sections with stable accessible/error boundaries, consider
 server-rendered catalog data and smaller locale payloads without breaking full
 search or provenance checks. Do not defer security reads or remove content just
 to inflate a score. No unreviewed redesign of the whole product is claimed.
+
+## Follow-up: source-first, failure isolation and mobile regression fixes
+
+- The original description remains readable while optional translation imports
+  are delayed or fail. A loading/error notice supplements it rather than replacing
+  ready content. Absence-of-translation notices still wait for loaded evidence.
+- Description state is bound to selection object and locale; promises from old
+  selections/locales cannot paint stale results. Vietnamese fallback again loads
+  English provenance concurrently, preserving explicit `lang=en` when source
+  metadata validates it (rather than inferring language from text).
+- Workspace import rejection resolves to a small localized error/reload panel.
+  The static heading/header survive. Only the import rejection is caught; errors
+  in an already mounted editor are not reset by this mechanism. No automatic
+  reload, retry of writes or clearing of pending-write fences was introduced.
+- An actual emulated bounding-box check found 104×154-pixel catalog images at
+  360px viewport width after adding intrinsic dimensions. `height:auto` fixes the
+  regression; phone-width tests now require square rendered images, not merely
+  a declared CSS aspect ratio. Dialog artwork also keeps its responsive ratio.
+- Explicit JavaScript carousel scrolling now honors reduced-motion (instant),
+  which a CSS override alone could not ensure. Short portrait dialogs scroll
+  content with a sticky play action, while keeping close reachable. Header locale
+  and dialog close controls meet a 44px height at <=600px widths.
+
+Verification of this follow-up: webpack production build passed
+(`/tmp/progressive-resilience-build.log`); targeted tests **13 passed, 0 failed**
+(`/tmp/progressive-resilience-targeted.log`). This includes synthetic import
+concurrency/provenance/failure tests, actual delayed/failed browser chunks,
+source/locale races, selection changes, preserved focus and reduced-motion calls.
+
+An earlier full run was **not clean**: 1348 passed, 155 skipped, 3 failed. Its
+late-loaded tests had been edited for this follow-up while its preview still
+served the earlier build: the three failures asserted the newly fixed square
+artwork, workspace failure panel and instant scrolling. Do not report that run
+as passing. All three passed against the matching rebuilt preview in the
+13-test targeted run. A fresh frozen full run logs to
+`/tmp/progressive-resilience-full.log`; its final outcome must be recorded
+separately after completion. No code/test/build mutation during that run.
+
+### Scoped design review — local catalog, not a whole-product certificate
+
+Manual review of local production screenshots at 360×800 (home), 360×640
+(dialog), 640×360 (Arabic dialog), and 1440×900 (home), plus browser assertions.
+External artwork requests were deliberately blocked, so image quality and real
+provider availability remain unassessed. Screenshots are scratch evidence under
+`.cache/design-audit/`, not committed assets or user deliverables.
+
+| Dimension | Scoped quality | Evidence / deductions |
+|---|---:|---|
+| Mobile usability | 22/25 | Square art, responsive gutters, 320–430px RTL no overflow, reachable short-dialog actions; dense home and untested physical touch/Safari |
+| Accessibility | 15/20 | Labeled controls, status announcements, focus restore, reduced-motion behavior; no full screen-reader/contrast audit and backdrop is not inert |
+| Loading/resilience | 14/20 | Measured smaller initial payload, source-first enrichment, failure isolation; ~0.90MB referenced JS and no real-device CWV |
+| Hierarchy/task completion | 18/20 | Search/category discovery, explicit play, full catalog reachable; long home remains dense |
+| Visual consistency | 12/15 | Existing tokens/typography retained, square card geometry and stable image allocation; provider-error artwork treatment still rough, real art unassessed |
+| **Local catalog review total** | **81/100** | **Weakness: 19/100. Warning: improve before calling polished.** |
+
+This is a human-readable rubric judgment over the stated local/emulated scope,
+not a Lighthouse score, accessibility certification, safety claim or measured
+phone performance. Overall project design score remains unassessed. Priority
+follow-ups: graceful unavailable artwork, stronger modal background isolation,
+real mobile/Safari/assistive-technology checks, and further catalog payload work.

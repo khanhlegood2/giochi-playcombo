@@ -64,3 +64,26 @@ persisted, automatically truncated or normalized. These are preview affordances,
 not server-side validation or production accessibility approval. Browser tests
 cover the exact emoji boundary, errors/focus, local-only requests and all twelve
 languages at narrow width; translations still require human review.
+
+### Preview profile field validation
+
+The local settings editor uses `gamehub-preview-profile-validation.js` to
+validate before replacing the in-memory profile. It trims the name/username,
+requires a visible name (at most 80 Unicode code points), rejects malformed
+surrogates, NUL, name controls and directional formatting, and rejects names
+composed only of whitespace/default-ignorable characters/combining marks.
+It retains meaningful joiners/combining marks inside otherwise visible names;
+it is not a confusable/spoof detector or proof of a person's identity. Usernames
+remain 3–30 lowercase ASCII letters/digits/hyphens, alphanumeric at both ends,
+with `settings` reserved. Bio remains at most 500 code points. Self-declared
+role and boolean visibility are also checked; neither verifies age or family.
+
+The first invalid name/username/bio field receives focus, `aria-invalid` and
+an `aria-describedby` link to localized guidance. Edits clear the previous
+error; leaving and reopening settings restores the last valid local profile.
+Tests cover malformed/invisible text, multilingual names and emoji boundaries,
+focus/error relationships, local-only requests and twelve narrow-screen locales.
+No account or server was changed. The older SQL draft has different Unicode
+rules (notably invisible-only marks); **this helper does not establish SQL/client
+parity or server validation**. Reconcile and independently review Unicode,
+privacy, accessibility and translations before any production integration.

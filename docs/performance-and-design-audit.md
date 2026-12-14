@@ -150,3 +150,11 @@ not a Lighthouse score, accessibility certification, safety claim or measured
 phone performance. Overall project design score remains unassessed. Priority
 follow-ups: graceful unavailable artwork, stronger modal background isolation,
 real mobile/Safari/assistive-technology checks, and further catalog payload work.
+
+Final frozen follow-up regression result: **1354 passed, 155 skipped, 0 failed**
+(1509 tests, 743,585ms), exit 0 in `/tmp/progressive-resilience-full.log`.
+This includes the new browser/data tests against the matching production build.
+Skipped tests remain unverified, including separate synthetic/deployment-specific
+fixtures. Final local homepage measurement: 58,320 HTML bytes, 168 game cards,
+896,926 referenced external script bytes; the small increase from 895,876 bytes
+is the added failure/reload copy and recovery logic, not a new performance win.

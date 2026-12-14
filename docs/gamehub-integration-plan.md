@@ -217,3 +217,18 @@ browser tests cover cancellation, game switching with an open confirmation,
 result focus, target scoping, retained editor/status values, other review text
 and profile counts with no non-local requests or writes. No real deletion,
 erasure guarantee, backend authorization or cross-tab concurrency is introduced.
+
+### Return context for edits opened from Reviews
+
+The local editor now records Reviews as a separate entry origin, rather than
+conflating it with a Games-card edit. It still opens in the Games area, with the
+same locked game identity and validation. Cancelling returns to Reviews and
+focuses that tab without changing the saved rating, opinion or status. A valid
+rated save returns to Reviews and focuses the local save status; a valid save
+with zero stars and empty opinion instead shows Games, where the retained
+status-only record is visible. Validation errors do not navigate or update
+records. Existing edits from Games or the sample game page keep their prior
+return behavior. Twelve-language browser tests cover unsaved edits, cancellation,
+rated saves, invalid zero-star opinions, successful conversion to status-only,
+counts, retained status membership and focus with no non-local requests/writes.
+These remain local UI semantics, not database write confirmation or recovery.

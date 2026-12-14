@@ -242,3 +242,9 @@ needed for these changes; no dependency or backend migration was introduced.
 A frozen full regression run is in `/tmp/catalog-artwork-modal-full.log`; record
 its actual outcome only after completion. Build/code/tests remain unchanged while
 it runs. Six pre-existing untracked Studio draft files remain untouched.
+
+Final frozen artwork/modal regression result: **1359 passed, 155 skipped,
+0 failed** (1514 tests, 744,567ms), exit 0,
+`/tmp/catalog-artwork-modal-full.log`. The five additional browser cases passed
+against the matching production build. Skipped deployment/synthetic-fixture tests
+remain unverified; this is not a production deployment or a real-device audit.

@@ -232,3 +232,25 @@ return behavior. Twelve-language browser tests cover unsaved edits, cancellation
 rated saves, invalid zero-star opinions, successful conversion to status-only,
 counts, retained status membership and focus with no non-local requests/writes.
 These remain local UI semantics, not database write confirmation or recovery.
+
+### Visitor title and star filtering
+
+The simulated visitor review section now supports case-insensitive,
+outer-whitespace-trimmed game-title search combined with an exact 1–5-star
+filter. It filters only the local `rating > 0` review set: no query is made to
+an API and no private profile fields, role, bio or status are search inputs.
+The localized result count is shown as matched/total **sample reviews**, not a
+site-wide total, and changes in a polite status region. A distinct message
+handles no matches without implying that the underlying reviews were removed.
+The clear button resets both filters and focuses the search field. Controls
+are absent when there are no sample reviews; leaving/reentering visitor view
+resets their component-local state. Filtering does not alter saved records,
+ratings, profile filters or counts outside this section. A review hidden and
+then remounted starts collapsed, consistent with the existing text disclosure.
+
+Twelve-language narrow-screen browser tests cover the zero-review case, every
+star option, combined search/star matches and misses, trimmed mixed-case search,
+result counts, reset/focus, private-profile metadata omission and remount reset.
+Existing long-text and reviewer-role regression tests also pass. Translation,
+assistive-device and real privacy review are still needed. This is not server
+search, public pagination, completeness proof or production privacy enforcement.

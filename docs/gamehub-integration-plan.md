@@ -177,3 +177,26 @@ results. It rejects extra/private-shaped fields and returns frozen minimal
 objects, but remains unwired: a correctly shaped stale public role still passes.
 Do not substitute schema validation for authorization, snapshot freshness,
 review/game binding or privacy revocation. Existing read adapters are unchanged.
+
+### Delete a review without removing its game/status
+
+The local owner's Reviews section now offers a separate **delete sample review
+only** action. Its confirmation explicitly removes stars/opinion while keeping
+the sample game and its current played/playing/planned/dropped status. The old
+Games-card delete action is unchanged and still removes the entire local record.
+The shared inline confirmation receives separate twelve-language review-only
+copy, so its consequence is not confused with game removal. Cancel or Escape
+makes no data change and returns focus to the trigger. Confirm resets only the
+target record's `rating` to zero and `opinion` to empty; other records and status
+are preserved. Focus moves to the still-present active Reviews tab, including
+when the last review disappears. A distinct local status notice states the
+retained game/status. Starting another edit clears old deletion notices.
+
+Browser tests cover cancellation, Escape, focus, two independently rated games,
+review counts, deleting the last review, retained status filter membership,
+zeroed editor values and absence from the simulated visitor reviews while the
+game remains in the public sample list, across all twelve narrow-screen locales.
+No external request/write is made. This is not a real review deletion, erasure
+receipt, moderation action or database operation. Reload still resets all local
+samples. Real deletion semantics, retention, moderation evidence, concurrency
+and uncertain-write recovery remain blockers documented in storage experiments.

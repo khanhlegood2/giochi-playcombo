@@ -141,3 +141,40 @@ The earlier `gamehub_review_fenced_cutover_experiment.sql` is **not a complete l
 `supabase/preflight/gamehub_review_acl_inventory_disposable.sql` is a **read-only, disposable-only research aid**, tested against both local engines. It lists the three test roles and memberships, effective table and column privileges for explicitly named draft relations, plus function metadata and effective execute/schema usage across non-system schemas. Its point is to expose observations like the above, **not** to certify security. Missing roles or relations are absent rather than safe; role inheritance and `SET ROLE` semantics, owner/superuser/bypass-RLS powers, policy effects, grants to other principals, views, triggers, dependencies, overloads, external and dynamically invoked writers, and all wrappers/call paths still need independent review. It deliberately does not inspect function bodies, execute writers, change grants or wait for in-flight sessions. Catalog results are only a transaction snapshot; privileges, code and sessions can change immediately afterward. Function metadata can itself be sensitive; avoid publishing/logging it without review.
 
 Before considering any real cutover, establish the trusted scope and inventory of **all** actual writers and principals, role and owner capabilities, functions/views/triggers and external workers, policies and cascade paths; review source and dynamic SQL; plan and test a write-quiescence barrier and rollback in an authorized disposable/staging environment; and verify privileges both before and after. Never infer that `REVOKE`, `DROP`, this inventory, or a missing receipt cancels a dispatched request. Staging remains unavailable without the prohibited upgrade; no SQL was applied to Supabase. These results are blockers, not a production cutover plan.
+
+#### Minimal review role projection (unwired, disposable only)
+
+The visitor prototype added a self-declared player/parent label for public
+profiles, but the older review SQL functions intentionally did not return a role
+at all. `gamehub_review_role_projection_experiment.sql` explores this difference
+in a **separate** read-only test function; it does not replace or grant an existing
+API or change its strict adapter contract. The output is a bounded first twenty
+reviews plus `has_more`, ordered like the base draft, not a pageable or complete
+listing. No cursor or total count is added. Its public role is current profile
+metadata, not the author's role at review creation or a verified parent claim.
+
+For a public profile the experimental item has exactly `name`, `username`,
+`rating`, `content`, UTC `date`, and `declared_role`. For a private profile the
+`declared_role` key is **omitted**, `username` is null, and review/name remain as
+requested. Bio, status, membership, revision and user UUID never appear in the
+item. Unknown/null/inactive games return the same empty shape. All three client
+roles are denied by default; tests grant only the experimental function inside
+disposable databases. There is no UI/import/adapter wiring or production grant.
+
+PGlite tests assert exact keys, role changes, privacy changes, inactive/unknown
+games, the twenty-row bound and account cascade deletion. A real socket
+PostgreSQL test shows a fresh read omits private role/username, **but an existing
+REPEATABLE READ snapshot still returns the previously public role/username after
+the privacy change**, and retains the entire former review after account deletion
+and catalog withdrawal. A client-held response also remains in memory after a
+new read is empty. Rechecking with this function therefore does not establish
+delivery-time privacy, revocation, deletion or settlement. It cannot retract
+already observed public information. No claim is made that one statement, RLS,
+a new read or a fresh browser render solves stale transaction/cache delivery.
+
+Production remains blocked on authorized staging, read/response lifetime and
+cache policy, minimal projection/translation/privacy review, authentication,
+moderation/evidence, retention and cascade design, trusted catalog identities,
+cutover/quiescence and writer/privilege gaps documented above. The experiment is
+not a migration, safe-to-enable endpoint or production recommendation. Do not
+deploy, grant or substitute it for the existing review adapters.

@@ -163,3 +163,10 @@ code-point versus grapheme limits and why truncation is never privacy/redaction.
 Unit tests cover Unicode boundaries and CRLF/CR/LF; twelve-language browser tests
 cover keyboard, DOM relationships, short/long cards, escaped HTML-looking text,
 private-profile role omission and no external requests/writes.
+
+The separate `gamehub_review_role_projection_experiment.sql` now tests the
+public-role/private-role-omission rule in disposable SQL as well as the UI.
+It is unwired and deliberately does not alter older adapters' response schemas.
+See the storage experiment: real PostgreSQL still exposes old public roles from
+an old transaction snapshot after privacy/deletion, so this is **not** a solved
+production privacy boundary or deployable API.

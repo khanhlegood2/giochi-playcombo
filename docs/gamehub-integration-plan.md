@@ -122,3 +122,19 @@ region naming, rating/length error descriptions, cleanup and cancel in all twelv
 narrow-screen languages without remote requests or writes. Real assistive-device,
 translation and privacy review remain necessary; no production authorization or
 persistence is added.
+
+### Saved records and profile presentation filters
+
+`gamehub-preview-filter.js` now shares the displayed-title/status predicate
+between the local list and successful-save visibility handling. If a saved
+sample would be hidden by the current profile search or status filter, both
+filters reset to show all games. Filters that still match the saved sample are
+preserved exactly, including the typed search spelling/spacing. Cancellation,
+invalid input and duplicate-record rejection do not change filters or records.
+The existing save status/focus and count behavior is unchanged. This applies
+also to the remembered profile filters when editing from the sample game page;
+it does not change that page's independent picker. It is local UI behavior,
+not a backend query, persistence, catalog mapping or authorization rule.
+Unit tests cover status/title matching and browser tests cover hidden additions,
+visible edits, status-change disappearance, invalid-save/cancel preservation,
+focus and local-only requests across all twelve narrow-screen languages.

@@ -149,3 +149,17 @@ private profiles do not disclose that role while reviews/name remain visible.
 This is local presentation only, not a new backend field, verified family role,
 age-suitability rating, parent permission, historical role record or production
 privacy protection. Twelve-language copy still requires human review.
+
+### Visitor long-review reading
+
+Visitor review text now has a localized, per-review expand/collapse disclosure.
+The collapsed preview shows at most 500 Unicode code points or five logical
+lines, while expansion restores the exact original local text. The button names
+the game and has `aria-expanded`/`aria-controls`; keyboard focus stays on it.
+No control appears for short text. Reentering visitor view or replacing text
+resets expansion. The profile owner editor and sample game summary are unchanged.
+See the follow-up in `gamehub-review-reference-update.md` for source inspiration,
+code-point versus grapheme limits and why truncation is never privacy/redaction.
+Unit tests cover Unicode boundaries and CRLF/CR/LF; twelve-language browser tests
+cover keyboard, DOM relationships, short/long cards, escaped HTML-looking text,
+private-profile role omission and no external requests/writes.

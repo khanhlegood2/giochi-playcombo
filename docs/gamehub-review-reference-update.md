@@ -56,3 +56,19 @@ are observed. Existing report-keyboard and visitor regression tests still apply.
 Translations, assistive-device behavior, server-side minimal projections,
 moderation and privacy require independent review. No SQL, grant, migration,
 auth integration, real report or live Supabase/Vercel change is included.
+
+## Long-text disclosure follow-up
+
+The inspected upstream review card offers text expansion. Our independently
+implemented visitor-only disclosure uses a smaller preview of at most 500
+Unicode code points or five logical lines (CRLF, CR and LF are recognized), then
+an ellipsis. Full expansion renders the unchanged text through React text nodes,
+not HTML. Code-point slicing avoids splitting surrogate pairs but is not a
+linguistic/grapheme-aware truncator: combining sequences can cross the boundary.
+Logical lines are not CSS-wrapped visual lines. The editor's separate 2,000-point
+limit is unchanged. The localized button names the game, exposes expanded state
+and controls its own text node; focus remains on the button. Returning to the
+visitor view, or replacing review text, resets expansion. Short reviews have no
+extra control. Truncation is **not** redaction, privacy enforcement, moderation
+or validation: the full text is already in the local client state. No remote
+review, pagination, permission or API integration is introduced.

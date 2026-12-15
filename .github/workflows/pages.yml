@@ -1,7 +1,13 @@
 name: Deploy static homepage to GitHub Pages
 on:
-  # Paused: no push trigger. See docs/static-pages-pause.md before restoring.
+  # Automatic publishing stays paused; only an explicit design review dispatch is allowed.
   workflow_dispatch:
+    inputs:
+      publish_design:
+        description: 'Publish the standalone design review and preserve the legacy homepage'
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
@@ -11,8 +17,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    # Defense in depth: dispatch cannot deploy while the pause is in effect.
-    if: ${{ false }}
+    # No push trigger; require explicit consent and the protected main branch.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_design == true && github.ref == 'refs/heads/main' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,6 +29,10 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html languages.js motore-playcombo-v4.js game9k-icon.svg _site/
+          cp docs/design/game9k-design-review.html _site/designconfirm.html
+          # Validate the artifact before uploading; never publish repo/drafts/env files.
+          test "$(find _site -maxdepth 1 -type f | wc -l)" -eq 5
+          cmp docs/design/game9k-design-review.html _site/designconfirm.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       # A rerun keeps artifacts from earlier attempts, so use a unique name.

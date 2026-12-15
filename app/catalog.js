@@ -30,7 +30,7 @@ function CategoryRow({ title, items, card, labels, onShowAll }) {
       <button type="button" onClick={() => scroll(-1)} aria-label={`${labels[9]}: ${title}`}>‹</button>
       <button type="button" onClick={() => scroll(1)} aria-label={`${labels[10]}: ${title}`}>›</button>
     </div></div>
-    <div className="category-scroll" ref={row} tabIndex={0} aria-label={title}>
+    <div className="category-scroll" ref={row} role="group" tabIndex={0} aria-label={title}>
       {items.map(card)}
       {items.length > 0 && <button type="button" className="show-all" onClick={onShowAll}>{labels[7]}</button>}
     </div>
@@ -163,6 +163,6 @@ export default function Catalog({ categoryIndex = '' }) {
       onClick={event=>{if(backdropPointer.current&&outsideDialog(event))closeGame();backdropPointer.current=false;}}
     ><button type="button" className="close" onClick={closeGame} aria-label={t[8]}>×</button>{playing ? <iframe title={game.titolo} src={game.url} allowFullScreen referrerPolicy="no-referrer" /> : <div className="game-info"><GameArtwork className="game-info-art" src={game.img} size={130} loading="eager"/><h2>{game.titolo}</h2>{!currentDescription?.data && <ProgressiveStatus failed={currentDescription?.error} onRetry={()=>setDescriptionAttempt(n=>n+1)}/>}
       {currentDescription?.data && !translatedDescription && <p className="translation-notice">{fallbackNotices[lang]}</p>}
-      <p lang={translatedDescription ? lang : sourceDescriptionLanguage(game,currentDescription?.data?.en)} dir="auto">{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</dialog>}
+      <p className="game-description" tabIndex={0} lang={translatedDescription ? lang : sourceDescriptionLanguage(game,currentDescription?.data?.en)} dir="auto">{translatedDescription || game.desc}</p><button className="play" onClick={playGame}>{t[6]}</button></div>}</dialog>}
   </main>;
 }

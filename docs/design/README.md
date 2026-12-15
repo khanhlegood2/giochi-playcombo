@@ -1,4 +1,4 @@
-# Game9K design review — bản 02
+# Game9K design review — bản 03
 
 **Deliverable chính:** [`game9k-design-review.html`](game9k-design-review.html).
 Một HTML độc lập, mở trực tiếp bằng trình duyệt, không cần Next.js, npm,
@@ -19,7 +19,7 @@ xác nhận bản gửi và trạng thái thu hồi build.
   Studio → thẩm định; Launchpad người lớn.
 - Tìm/lọc mục lục theo tên/route/số và quyết định duyệt; đếm tiến độ duyệt.
 - Góp ý local, tối đa 4.000 ký tự/màn; xuất JSON để gửi lại.
-- Nhập JSON v1/v2: giới hạn 512 KB, kiểm schema, ID, trùng, trạng thái và độ dài;
+- Nhập JSON v1/v2/v3: giới hạn 512 KB, kiểm schema, ID, trùng, trạng thái và độ dài;
   xác nhận ghi đè trước khi áp dụng. Không tự công khai hoặc phát hành tính năng.
 - Form sản phẩm giữ bản nháp **trong bộ nhớ phiên**, không lưu account/server;
   xem trước review và snapshot bản gửi dùng dữ liệu mẫu vừa nhập.
@@ -35,6 +35,10 @@ email, upload mạng, iframe game, database, migration, checkout hoặc thu ti�
 Không nhập dữ liệu nhạy cảm vào demo. Local storage phụ thuộc trình duyệt,
 đường dẫn file và chế độ riêng tư: xuất góp ý trước khi đổi máy/đóng bản duyệt.
 Nếu local storage lỗi, ghi chú còn trong bộ nhớ để xuất; không báo đã lưu bền vững.
+Bản 03 còn phát hiện thay đổi từ tab khác, ngừng ghi đè và yêu cầu người duyệt
+xuất/nạp lại rõ ràng. Đây là cảnh báo best-effort trên trình duyệt, không phải
+transaction/lock liên tab hoặc đồng bộ máy chủ. Trình duyệt có thể không cho hiện
+cảnh báo rời trang; vẫn cần chủ động xuất JSON.
 
 Profile public mặc định, có thể private, nhưng review/tên tác giả public theo
 quyết định hiện tại. Highlights/ghi chú/plan private mặc định. Family 13+ là
@@ -125,3 +129,76 @@ hoàn thiện, chứng nhận WCAG, chứng minh học tập hoặc tuân thủ 
 Không có màn UI riêng cho từng API/internal migration: đó là chi tiết triển khai,
 không phải trang cần người dùng duyệt. UI loading/error/offline/uncertain-write
 được thể hiện ở system-states, không chứng minh endpoint đó đã được tích hợp.
+
+## Bản 03 — rà tương tác và phục hồi góp ý
+
+Giữ **55 màn**, không tăng số màn chỉ để mở rộng atlas. Không thay đổi mã ứng dụng,
+backend, package, migration, quyền hoặc triển khai production.
+
+### Thay đổi chính
+
+- Admin mobile dùng 2 card đầy đủ nội dung/thao tác; bảng chỉ dùng khi có không
+  gian desktop. Không che cột bắt buộc hoặc dùng overflow toàn trang để giấu lỗi.
+- Nhãn artwork nằm trên footer nền đặc. Player có khung chữ nền đặc và chiều cao
+  theo nội dung, không cắt nút khi màn hình hẹp/ngang thấp.
+- Các ký hiệu trang trí không bị đọc như nội dung; đánh giá sao có số `4 / 5`
+  nhìn thấy. Trạng thái duyệt là văn bản trong accessible name của link, không
+  aria-label trên span generic.
+- Nút nhảy thẳng tới phần góp ý và quay lại UI, có focus/scroll tương ứng.
+- Tổng quan có bàn duyệt: đếm quyết định, mở màn chưa duyệt và các màn cần sửa.
+  Có bản xuất TXT dễ đọc (không dùng để nhập lại); JSON v3 vẫn là định dạng trao
+  đổi, bản mới đọc được JSON v1/v2/v3. Bản HTML cũ không được bảo đảm đọc v3.
+- Bản nháp form khóa theo **màn + tên form**, tránh lẫn giữa hai màn đều dùng
+  `data-form="share"`; xóa rỗng nội dung cũng được giữ đúng, không hiện lại mẫu
+  như thể đó là nội dung vừa nhập.
+- File đọc đến muộn bị bỏ qua khi đã chọn file mới hoặc đổi màn; không tự mở
+  dialog muộn, không đổi quyết định khi chưa xác nhận.
+- Góp ý tab khác thay đổi: giữ bản đang mở, dừng ghi tiếp và cho xuất trước khi
+  **xác nhận nạp lại** từ local storage. Không tự trộn hoặc chọn người thắng.
+  Đây là best-effort, không là mutex/giao dịch nguyên tử liên tab.
+- Khi chưa lưu bền vững có cảnh báo thường trực và yêu cầu cảnh báo rời trang
+  nếu trình duyệt hỗ trợ. Bản xuất chỉ có góp ý/quyết định, không có form email,
+  ghi chú demo, thông tin profile hoặc dữ liệu chơi thử.
+- Luồng duyệt kết thúc về bản đồ, không quay vòng âm thầm từ bước cuối về bước đầu.
+
+### Bằng chứng cuối trên HTML/tests cố định
+
+- `tests/design-review-prototype.test.js`: **13 passed**, 0 fail/skip.
+  2 ca cấu trúc/phạm vi + 11 ca browser. Một ca kiểm **55 × 10 = 550** bố cục:
+  bảy chiều rộng 320/360/390/430/768/1024/1440px ở cao 900px, cộng 320×568,
+  568×320, 844×390. Không tràn ngang document hoặc lỗi JS/request HTTP trong
+  ca mở file offline; không có nghĩa đã thử mọi tương tác của 550 bố cục.
+- Serial scope regression cùng catalog semantic/browser và demo catalog:
+  **20 passed, 0 fail, 0 skip**, 22.992ms;
+  `/tmp/design-review-v3-regression.log`. Full-suite sản phẩm không chạy lại
+  cho patch docs/prototype/tests này; không dùng kết quả cũ để tuyên bố mới.
+- Axe 4.14.1, Chromium 390×844: **57 trạng thái**, 0 automatic violation rules
+  WCAG2A/AA/2.1AA. Còn **11 contrast incomplete nodes / 9 màn**:
+  player 2; pause/complete/no-results/reviews mỗi màn 1; highlight-create 2;
+  source-unavailable/private-profile/suspended mỗi màn 1.
+  Không ghi chúng thành pass. Home và admin không còn incomplete trong lần quét
+  này; đây không phải chứng nhận WCAG hoặc đảm bảo cho thiết bị/AT khác.
+- Kiểm cặp màu cụ thể của player, lấy từ computed styles trên khung nền đặc
+  `rgb(22,35,31)`: heading `rgb(244,243,239)` **14,61:1**, đoạn hướng dẫn
+  `rgb(231,239,232)` **13,84:1**. Test tính luminance và yêu cầu >=4,5:1 cho
+  hai cặp này. Không suy rộng ra mọi phần tử hoặc mọi nền game.
+- Kiểm đi hết 6 luồng, import cũ/mới/hủy/file lỗi/stale, hai tab thực trong cùng
+  context Chromium, xuất TXT không lẫn email demo, bản nháp share tách màn,
+  giá trị rỗng, focus nhảy góp ý và player nút trong khung ở màn ngang thấp.
+- Tìm và sửa thêm một lỗi pointer/focus: sự kiện `change` lặp lại sau `input`
+  làm dựng lại cảnh báo ngay lúc bấm nút xuất; giờ bỏ qua giá trị không đổi.
+  Test xuất bản đang mở khi có xung đột tab bao phủ tình huống này.
+- Ảnh local `.cache/design-review/v3-*.png`; đã xem admin 390, player 568×320
+  (ảnh toàn trang), summary desktop. Đã chụp thêm home desktop/mobile, player
+  portrait và Highlight. Kết quả axe `.cache/design-review/axe-v3.json`.
+  Ảnh/log/cache không nhập Git hoặc gói vào file HTML.
+
+### Đánh giá design giới hạn của lượt này
+
+Thị giác **13/15 cho ba trạng thái vừa xem ảnh** (admin mobile, player ngang,
+summary desktop): palette/token, phân cấp và control thống nhất; trừ điểm vì
+mật độ chữ/cảnh báo còn cao và icon chữ chưa đồng nhất với artwork vector.
+Không cộng điểm lịch sử bản 01 vào điểm này. **Tổng 0–100 của cả sản phẩm chưa
+đánh giá**: còn 11 contrast incompletes, chưa xem ảnh thủ công mọi màn, chưa có
+thiết bị thật/Safari/AT/user test, gameplay và nguồn Kinh Thánh có quyền vẫn chưa
+được tích hợp. Không dùng design review làm lý do tự mở backend hoặc gọi vốn.

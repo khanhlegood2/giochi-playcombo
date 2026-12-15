@@ -15,16 +15,16 @@ test('design atlas covers all product areas and preserves explicit scope boundar
  for(const id of ['home','catalog','game','evidence','play','pause','complete','search','scripture-match','results','no-results','plan-edit','plan','reviews','review-edit','highlight-create','highlight','scripture','notebook','source-unavailable','auth','onboarding','profile','privacy','passport','family','family-invite','adult-gate','family-controls','digest','consent','trust','report','studio','studio-profile','studios','submission','submission-status','admin','admin-detail','launchpad','project','funding-terms','roadmap','ai-tools','system-states','suspended','profile-edit','private-profile','plan-share','review-preview','highlight-share','submission-checks','submission-preview','recall'])assert.ok(ids.includes(id),id);
  for(const text of ['13+','tự khai','100 code points','English · Chỉ một ô','Chỉ mình tôi','66/73','Không hứa lợi nhuận','Không tự gửi lại thao tác ghi'])assert.ok(html.includes(text),text);
 });
-test('offline file renders 55 screens at seven widths, preserves feedback and navigates simulated flows',{
+test('offline file renders 55 screens at ten viewport layouts, preserves feedback and navigates simulated flows',{
  skip:!process.env.FAMILY_TEST_CHROMIUM,timeout:90000
 },async()=>{
  const {chromium}=require('playwright-core');const browser=await chromium.launch({executablePath:process.env.FAMILY_TEST_CHROMIUM,headless:true,args:['--no-sandbox']});
  try{const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'}),page=await context.newPage(),errors=[],network=[];
  page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
  await page.goto(pathToFileURL(file).href);assert.equal(await page.locator('#screenNav a').count(),55);
- for(const width of [320,360,390,430,768,1024,1440]){await page.setViewportSize({width,height:900});for(const id of ids){await page.evaluate(id=>location.hash=id,id);await page.waitForFunction(id=>document.querySelector('#screenNav .active')?.hash==='#'+id,id);
+ for(const [width,height] of [[320,900],[360,900],[390,900],[430,900],[768,900],[1024,900],[1440,900],[320,568],[568,320],[844,390]]){await page.setViewportSize({width,height});for(const id of ids){await page.evaluate(id=>location.hash=id,id);await page.waitForFunction(id=>document.querySelector('#screenNav .active')?.hash==='#'+id,id);
   assert.ok(await page.locator('#singleScreen .app-body h1,#singleScreen .app-body h2').count(),id);
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${id} at ${width}`);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${id} at ${width}×${height}`);
   const links=await page.locator('#singleScreen a[href^="#"]').evaluateAll(els=>els.map(el=>el.hash.slice(1)));for(const target of links)assert.ok(target==='overview'||ids.includes(target),`${id} → ${target}`);
  }}
  await page.evaluate(()=>location.hash='home');await page.waitForFunction(()=>current==='home');
@@ -86,3 +86,46 @@ test('concept cards open matching details and browser print prepares every scree
  // beforeprint also covers browser Ctrl+P, not only our Print button.
  await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));assert.equal(await page.locator('#allScreens .print-screen').count(),55);await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));assert.equal(await page.locator('#singleScreen h1').textContent(),'Bạn muốn được gọi thế nào?');assert.equal(await page.locator('#allScreens .print-screen').count(),0);
 }, {width:1440,height:1000}));
+
+test('drafts with the same form name stay isolated per screen and explicit empty values are preserved',browserOptions,()=>reviewSession(async page=>{
+ await page.evaluate(()=>navigate('plan-share'));await page.locator('#singleScreen input[type=checkbox]').first().uncheck();await page.locator('#singleScreen input[type=checkbox]').nth(1).check();await page.locator('#singleScreen select').selectOption({index:1});
+ await page.evaluate(()=>navigate('highlight-share'));assert.equal(await page.locator('#singleScreen select').inputValue(),'Chỉ mình tôi · Mặc định');assert.equal(await page.locator('#singleScreen input[type=checkbox]').isChecked(),false);await page.locator('#singleScreen select').selectOption({index:1});
+ await page.evaluate(()=>navigate('plan-share'));assert.equal(await page.locator('#singleScreen input[type=checkbox]').first().isChecked(),false);assert.equal(await page.locator('#singleScreen input[type=checkbox]').nth(1).isChecked(),true);assert.equal(await page.locator('#singleScreen select').inputValue(),'Nhóm gia đình mẫu · Cần xác nhận');
+ await page.evaluate(()=>navigate('review-edit'));await page.locator('#singleScreen textarea').fill('Bản nháp sẽ xóa');await page.locator('#singleScreen textarea').fill('');await page.locator('#singleScreen form button').first().click();assert.match(await page.locator('[data-preview-review]').textContent(),/Chưa nhập nội dung review/);
+ await page.evaluate(()=>navigate('profile-edit'));await page.locator('#singleScreen textarea').fill('Bio thử');await page.locator('#singleScreen textarea').fill('');await page.locator('#singleScreen form button').click();assert.equal(await page.locator('[data-profile-bio]').textContent(),'');
+ // All-screen rendering restores fields to their own form scope too.
+ await page.locator('#allBtn').click();assert.equal(await page.locator('[data-screen=plan-share] input[type=checkbox]').first().isChecked(),false);assert.equal(await page.locator('[data-screen=highlight-share] input[type=checkbox]').first().isChecked(),false);
+}));
+
+test('late file imports cannot replace a newer choice or open a dialog after navigation',browserOptions,()=>reviewSession(async page=>{
+ await page.evaluate(()=>navigate('home'));
+ await page.evaluate(()=>{globalThis.resolveOldImport=null;importFile({size:10,text:()=>new Promise(resolve=>{globalThis.resolveOldImport=resolve})})});
+ await page.evaluate(async()=>{await importFile({size:10,text:async()=>JSON.stringify({prototype:'Game9K design review v3',screens:[{id:'home',status:'changes',text:'File mới nhất'}]})})});await page.locator('#reviewDialog').waitFor({state:'visible'});
+ await page.evaluate(()=>resolveOldImport(JSON.stringify({prototype:'Game9K design review v2',screens:[{id:'home',status:'approved',text:'File cũ đến muộn'}]})));await page.locator('[data-action=confirm-import]').click();assert.equal(await page.locator('#note').inputValue(),'File mới nhất');
+ await page.evaluate(()=>{importFile({size:10,text:()=>new Promise(resolve=>{globalThis.resolveAfterRoute=resolve})});navigate('plan')});await page.waitForFunction(()=>current==='plan');await page.evaluate(()=>resolveAfterRoute(JSON.stringify({prototype:'Game9K design review v3',screens:[{id:'plan',status:'approved',text:'Không được tự mở'}]})));assert.equal(await page.locator('#reviewDialog').evaluate(el=>el.open),false);assert.equal(await page.locator('#note').inputValue(),'');
+}));
+
+test('a second tab cannot silently overwrite feedback; export and explicit reload keep the decision in the user’s hands',browserOptions,()=>reviewSession(async(page,context)=>{
+ await page.evaluate(()=>navigate('home'));await page.locator('#note').fill('Góp ý ban đầu');const other=await context.newPage();await other.goto(pathToFileURL(file).href+'#home');assert.equal(await other.locator('#note').inputValue(),'Góp ý ban đầu');
+ await page.locator('#note').fill('Tab A cập nhật');await other.locator('#reviewBackup').waitFor({state:'visible'});assert.match(await other.locator('#reviewBackup').textContent(),/tab khác/);assert.equal(await other.locator('#note').inputValue(),'Góp ý ban đầu');await other.locator('#note').fill('Bản B cần giữ trước khi nạp');
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('game9k-design-review-v1')).home.text),'Tab A cập nhật');
+ const [download]=await Promise.all([other.waitForEvent('download'),other.locator('#reviewBackup [data-action=export]').click()]);const stream=await download.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);assert.equal(JSON.parse(Buffer.concat(chunks)).screens.find(s=>s.id==='home').text,'Bản B cần giữ trước khi nạp');
+ await other.locator('[data-action=reload-notes]').click();await other.locator('#reviewDialog').waitFor({state:'visible'});assert.equal(await other.locator('#note').inputValue(),'Bản B cần giữ trước khi nạp');await other.keyboard.press('Escape');assert.equal(await other.locator('#note').inputValue(),'Bản B cần giữ trước khi nạp');await other.locator('[data-action=reload-notes]').click();await other.locator('[data-action=confirm-reload]').click();assert.equal(await other.locator('#note').inputValue(),'Tab A cập nhật');assert.equal(await other.locator('#reviewBackup').isVisible(),false);
+ // Exported design summaries never include sample account/form input.
+ await other.evaluate(()=>navigate('auth'));await other.locator('#singleScreen input').fill('private-sample@example.invalid');await other.evaluate(()=>navigate('home'));await other.locator('#approval').selectOption('changes');
+ const [summary]=await Promise.all([other.waitForEvent('download'),other.locator('[data-action=export-summary]').last().click()]);const txt=await summary.createReadStream(),parts=[];for await(const chunk of txt)parts.push(chunk);const text=Buffer.concat(parts).toString('utf8');assert.match(text,/Tab A cập nhật/);assert.doesNotMatch(text,/private-sample@example.invalid/);
+}));
+
+test('mobile admin cards, player choices and reviewer jump remain reachable in short landscape and large text',browserOptions,()=>reviewSession(async page=>{
+ for(const viewport of [{width:320,height:568},{width:568,height:320},{width:844,height:390}]){await page.setViewportSize(viewport);await page.evaluate(()=>navigate('play'));const stage=page.locator('.game-stage');for(const link of await page.locator('.game-overlay .btn').all()){const bounds=await stage.boundingBox();const box=await link.boundingBox();assert.ok(box.y>=bounds.y&&box.y+box.height<=bounds.y+bounds.height+1,JSON.stringify(viewport));await link.focus();assert.equal(await link.evaluate(el=>document.activeElement===el),true)}
+ await page.evaluate(()=>navigate('admin'));if(viewport.width<=760){assert.equal(await page.locator('.admin-table').isVisible(),false);assert.equal(await page.locator('.admin-mobile article').count(),2);for(const link of await page.locator('.admin-mobile a').all()){const box=await link.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=viewport.width)}}}
+ await page.setViewportSize({width:390,height:844});await page.locator('[data-action=jump-notes]').click();assert.equal(await page.locator('#approval').evaluate(el=>document.activeElement===el),true);assert.equal(await page.locator('#note').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),true);
+ // 200% root text is a resilience check, not a browser zoom/AT certification.
+ await page.addStyleTag({content:'html { font-size:200% }'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+}));
+
+test('all six review journeys finish at the map instead of looping and fixed player text has measurable contrast',browserOptions,()=>reviewSession(async page=>{
+ const flows=await page.evaluate(()=>Object.fromEntries(Object.entries(flowSets).map(([id,f])=>[id,f.ids])));
+ for(const [id,steps]of Object.entries(flows)){await page.locator('#flowSelect').selectOption(id);await page.waitForFunction(step=>current===step,steps[0]);assert.equal(await page.locator('#screenMeta a').first().textContent(),'← Bản đồ');for(let i=1;i<steps.length;i++){await page.locator('#screenMeta a').last().click();await page.waitForFunction(step=>current===step,steps[i])}assert.equal(await page.locator('#screenMeta a').last().textContent(),'Xong luồng ✓');await page.locator('#screenMeta a').last().click();await page.waitForFunction(()=>current==='overview');assert.equal(await page.locator('#flowSelect').inputValue(),'')}
+ await page.evaluate(()=>navigate('play'));const pairs=await page.locator('.game-overlay h2,.game-overlay p').evaluateAll(els=>els.map(el=>({color:getComputedStyle(el).color,bg:getComputedStyle(el.closest('.game-overlay>div')).backgroundColor})));function luminance(color){const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{const s=v/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]}for(const pair of pairs){const a=luminance(pair.color),b=luminance(pair.bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);assert.ok(ratio>=4.5,JSON.stringify({pair,ratio}))}
+}));

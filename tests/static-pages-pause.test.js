@@ -5,7 +5,7 @@ test('automatic Pages publishing stays paused; manual design publication require
  const triggers=pages.split(/^permissions:/m)[0];
  assert.doesNotMatch(triggers,/^\s{2}(push|schedule|pull_request):/m);
  assert.match(triggers,/^\s{2}workflow_dispatch:/m);
- assert.match(pages,/github.event_name == 'workflow_dispatch' && inputs.publish_design == true && github.ref == 'refs\/heads\/arena\/a262726e-giochi-playcombo'/);
+ assert.match(pages,/github.event_name == 'workflow_dispatch' && inputs.publish_design == true && github.ref == 'refs\/heads\/main'/);
  assert.match(pages,/default: false/);
  assert.match(pages,/cp docs\/design\/game9k-design-review.html _site\/designconfirm.html/);
  assert.match(pages,/cmp docs\/design\/game9k-design-review.html _site\/designconfirm.html/);

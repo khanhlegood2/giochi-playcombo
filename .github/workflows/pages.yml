@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    # No push trigger; require explicit consent and the session branch.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_design == true && github.ref == 'refs/heads/arena/a262726e-giochi-playcombo' }}
+    # No push trigger; require explicit consent and the protected main branch.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_design == true && github.ref == 'refs/heads/main' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

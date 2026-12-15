@@ -11,10 +11,11 @@ Reference: [GitHub Actions' static Pages starter workflow](https://github.com/ac
 The user authorized publishing the standalone design HTML on GitHub Pages at
 `/giochi-playcombo/designconfirm.html`. Automatic `push`/schedule publishing remains
 absent. A manual dispatch must set `publish_design=true` and run on the exact
-session branch `arena/a262726e-giochi-playcombo`; other dispatches are skipped.
+protected `main` branch; other dispatches are skipped.
 The artifact contains only the same four legacy homepage assets and the original
 review HTML renamed `designconfirm.html`, plus `.nojekyll`. No Next.js build,
 Supabase access, environment files, feedback upload or draft documents are used.
 This exception supersedes the blanket job-level skip described above, not the
 pause on automatic deployments. Keep the workflow disabled again after the
-requested one-off publication. Do not merge to main just to publish this file.
+requested one-off publication. The user explicitly approved merging this session branch, including the prior
+accessibility/catalog fixes, to publish through the protected main environment.

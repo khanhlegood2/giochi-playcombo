@@ -1,8 +1,45 @@
-# Game9K design review — bản 03
+# Game9K design review — bản 04
 
 **Deliverable chính:** [`game9k-design-review.html`](game9k-design-review.html).
 Một HTML độc lập, mở trực tiếp bằng trình duyệt, không cần Next.js, npm,
 Internet hoặc backend. Chưa phải phê duyệt thiết kế hoặc tính năng đã phát hành.
+
+
+## Mở link duyệt và tải file
+
+Trong Arena, mở live preview **“Game9K · Link duyệt design · 55 màn”**.
+Link cụ thể của sandbox được gửi trong chat, không hard-code vào source vì có
+thể hết hạn khi phiên dừng. Đây không phải một deployment production/public cố định.
+
+- `/#home`: bắt đầu từ giao diện trang chủ.
+- `/#overview`: bản đồ 55 màn và bàn duyệt.
+- `/download`: tải HTML gốc, không kèm góp ý hay form đã nhập.
+- Nút **Link duyệt màn này**: chia sẻ đường dẫn/mã màn, không sao chép query,
+  góp ý, concept đang chọn hoặc dữ liệu tài khoản. Người nhận thấy mẫu mặc định.
+- Nút **Xem riêng UI**: tạm ẩn sidebar, metadata và panel góp ý để xem thiết kế
+  giống một trang ứng dụng. **Quay lại duyệt**, **Góp ý màn này** hoặc Escape
+  (khi không sửa ô nhập/mở dialog) quay lại khung duyệt.
+- Góp ý không tự gửi cho người tạo: xuất JSON để gửi lại; TXT chỉ để đọc.
+- Nếu đang mở bản cũ: xuất góp ý trước, rồi tải lại trang. Form sản phẩm mẫu chỉ
+  giữ trong bộ nhớ phiên; góp ý lưu local phụ thuộc trình duyệt/origin.
+
+Chạy lại preview mà không cần cài dependency hoặc khởi động Next.js:
+
+```sh
+node scripts/serve-design-review.js
+# hoặc
+npm run design:review
+# Đổi cổng nếu cần:
+DESIGN_REVIEW_PORT=3036 npm run design:review
+```
+
+Server luôn bind `0.0.0.0`, chấp nhận Host proxy của Arena và không chặn iframe.
+Mặc định cổng 3026; chỉ phục vụ artifact HTML và endpoint health đọc; không phải
+server duyệt file tổng quát. Không có directory listing hoặc đường nhận upload.
+`/healthz` chỉ trả tên artifact, version, số màn và SHA-256, không lộ đường dẫn,
+biến môi trường, cookie hoặc thông tin người dùng. `no-store` tránh giữ bản HTML
+cũ, `noindex` không thay thế access control. Không nhập dữ liệu nhạy cảm vào bản
+mẫu có link truy cập. Có thể tải HTML và mở offline nếu live preview dừng.
 
 ## Phạm vi
 
@@ -19,7 +56,7 @@ xác nhận bản gửi và trạng thái thu hồi build.
   Studio → thẩm định; Launchpad người lớn.
 - Tìm/lọc mục lục theo tên/route/số và quyết định duyệt; đếm tiến độ duyệt.
 - Góp ý local, tối đa 4.000 ký tự/màn; xuất JSON để gửi lại.
-- Nhập JSON v1/v2/v3: giới hạn 512 KB, kiểm schema, ID, trùng, trạng thái và độ dài;
+- Nhập JSON v1/v2/v3/v4: giới hạn 512 KB, kiểm schema, ID, trùng, trạng thái và độ dài;
   xác nhận ghi đè trước khi áp dụng. Không tự công khai hoặc phát hành tính năng.
 - Form sản phẩm giữ bản nháp **trong bộ nhớ phiên**, không lưu account/server;
   xem trước review và snapshot bản gửi dùng dữ liệu mẫu vừa nhập.
@@ -202,3 +239,29 @@ Không cộng điểm lịch sử bản 01 vào điểm này. **Tổng 0–100 c
 đánh giá**: còn 11 contrast incompletes, chưa xem ảnh thủ công mọi màn, chưa có
 thiết bị thật/Safari/AT/user test, gameplay và nguồn Kinh Thánh có quyền vẫn chưa
 được tích hợp. Không dùng design review làm lý do tự mở backend hoặc gọi vốn.
+
+## Bổ sung và bằng chứng bản 04
+
+- Giữ 55 màn trong một HTML; thêm chế độ xem riêng UI, chia sẻ màn và tải
+  artifact gốc. Không mở rộng backend hoặc coi mẫu là tính năng đã phát hành.
+- Regression đóng băng: 4 file test (prototype, server chỉ đọc, catalog semantic
+  accessibility, GameHub demo catalog), **30 pass, 0 fail, 0 skip**,
+  27259.867013 ms. Đây là kiểm tra theo phạm vi, không phải full suite dự án.
+- Prototype hiện có 17 test gồm 550 tổ hợp màn/viewport đã nêu ở bản 03 và các
+  tương tác mới: link loại query/góp ý, clipboard bị chặn, hướng dẫn offline,
+  tải đúng byte HTML gốc sau khi nhập dữ liệu riêng, vào/ra chế độ xem UI và
+  quay lại góp ý không mất nội dung. Server có 6 test đường dẫn/phương thức,
+  proxy Host, header CSP, download, lỗi file và kiểm tra cổng.
+- Axe 4.14.1: **61 trạng thái, 0 vi phạm tự động phát hiện**; còn **12 node
+  contrast-incomplete ở 10 trạng thái** (9 màn bản 03 và play ở chế độ xem UI).
+  Kết quả incomplete không phải pass; chưa chứng nhận WCAG/AT/Safari.
+- Đã xem trực tiếp ảnh home chế độ UI 390px và dialog chia sẻ 390px: các nút,
+  phần giải thích và ô copy không tràn ngang. Chưa review thị giác toàn bộ
+  55 màn hay đánh giá thực nghiệm trên thiết bị thật; không chấm tổng điểm
+  chất lượng 0–100 khi chưa đủ bằng chứng.
+- Server preview mới đã trả `/healthz` version 4 và `/download` HTTP 200 với
+  Host proxy Arena trong sandbox. Công cụ fetch bên ngoài không mở được URL;
+  vì vậy **chưa xác minh độc lập khả năng truy cập từ trình duyệt bên ngoài**.
+  Nếu link không mở, dùng live preview Arena hoặc tải HTML ở file viewer.
+- Không có push/PR/merge/deploy, migration, upload góp ý hoặc kích hoạt dịch vụ
+  sản phẩm trong vòng cập nhật này. Sáu draft Studio ngoài phạm vi giữ nguyên.

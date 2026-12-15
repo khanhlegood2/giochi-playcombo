@@ -265,3 +265,14 @@ thiết bị thật/Safari/AT/user test, gameplay và nguồn Kinh Thánh có qu
   Nếu link không mở, dùng live preview Arena hoặc tải HTML ở file viewer.
 - Không có push/PR/merge/deploy, migration, upload góp ý hoặc kích hoạt dịch vụ
   sản phẩm trong vòng cập nhật này. Sáu draft Studio ngoài phạm vi giữ nguyên.
+
+## GitHub Pages review link (user-authorized publication)
+
+The requested stable path is
+`https://khanhlegood2.github.io/giochi-playcombo/designconfirm.html` (`#home` or
+`#overview`). Its publication must be confirmed by a successful Actions Pages
+run; a local build alone is not deployment evidence. The one-off workflow only
+copies this HTML and the unchanged legacy homepage assets. There is no Next.js
+or product backend deployment. Automatic Pages publishing remains off.
+Feedback remains browser-local; feedback from a sandbox/file origin does not
+move automatically to the GitHub Pages origin. Export JSON before changing origin.
